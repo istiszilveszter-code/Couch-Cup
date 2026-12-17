@@ -4,10 +4,11 @@
 <title>Couch Cup</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Couch Cup">
-<meta name="theme-color" content="#14246a">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0c0d12">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="claude:search" content="A simple football video game tournament scoreboard for friends. Enter names, play 1v1 or 2v2, tap goals on a big scoreboard and follow the leaderboard. A FIFA-style league table, round robin and knockout tracker, in English or Hungarian.">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600&family=Teko:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#edf1fb;--card:#fff;--ink:#101848;--mute:#596089;--line:#d6dcef;--blue:#2257d0;--gold:#ffd23f;--lead:#ffeaa0;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0a0f2c;--card:#151d48;--ink:#eef1ff;--mute:#9aa3cf;--line:#29346c;--lead:#5d4b0c}}
@@ -69,6 +70,10 @@ select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var
 .h2h{font-size:18px;text-align:center}
 #stats table{font-size:14px}
 .mhitem{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.card2{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 14px;margin-bottom:10px}
+.card2 p{padding:8px 0}
+.awards{margin:10px 0;text-align:left;font-size:15px}
+.awards div{padding:3px 0}
 #league{font-size:14px}
 #league th{background:#37003c;color:#fff;font-weight:600;padding:9px 2px}
 #league td{padding:8px 2px}
@@ -80,6 +85,38 @@ select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var
 .form i{display:inline-block;width:14px;height:14px;margin:2px 2px 0 0;border-radius:50%;font:600 8px/14px Rubik,sans-serif;color:#fff;text-align:center}
 .W{background:#12805c}.D{background:#7a7a86}.L{background:#d7263d}
 .pen{color:#fff;background:#ffffff26;border:0}.pen[aria-pressed=true]{background:#fff;color:#101848;font-weight:600}
+:root:root:root{color-scheme:dark;--bg:#0c0d12;--card:#161826;--ink:#fff;--mute:#a3a9c2;--line:#262a40;--blue:#19e3ff;--gold:#19e3ff;--lead:#0c0d12}
+body{font:400 16px/1.4 Archivo,system-ui,sans-serif;background:linear-gradient(115deg,rgba(25,227,255,.12) 0 24%,transparent 24%),linear-gradient(295deg,rgba(255,46,136,.12) 0 20%,transparent 20%),#0c0d12;background-attachment:fixed}
+claude-header{background:transparent;--claude-background:transparent}
+claude-header svg{display:none}
+h1{font:400 36px/1 Anton,Impact,sans-serif;letter-spacing:2px;text-transform:uppercase}
+h2{font:400 20px/1.2 Anton,Impact,sans-serif;letter-spacing:1px;text-transform:uppercase}
+#lang{background:#ff2e88;color:#14040b;border-radius:0;transform:skewX(-10deg);clip-path:none;font:700 12px Archivo;letter-spacing:2px;padding:6px 14px;text-transform:uppercase}
+button{border:0;border-radius:0;background:#222538;color:#fff;font-family:Archivo,sans-serif;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%)}
+textarea,select,#clubs,#mh,.card2{border-radius:0}
+textarea{background:var(--card);border:1px solid var(--line)}
+.main{background:#19e3ff;color:#06141a;font-weight:700}
+nav{display:flex;gap:18px;margin:14px 0}
+nav button,nav button[aria-pressed=true]{background:none;clip-path:none;padding:6px 0;font:400 20px Anton,Impact,sans-serif;letter-spacing:1px;color:#a3a9c2;border-bottom:4px solid transparent}
+nav button[aria-pressed=true]{color:#fff;border-bottom-color:#19e3ff}
+.modes span,.chips span{border:0;border-radius:0;background:#222538;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%)}
+.modes b{font:400 26px/1.1 Anton,Impact,sans-serif;letter-spacing:1px}
+.modes input:checked+span,.chips input:checked+span{background:#19e3ff;color:#06141a}
+#board{background:none;padding:0;border-radius:0}
+#board>div:first-child{font:500 12px Archivo;letter-spacing:2px;text-transform:uppercase;color:#a3a9c2}
+.bar{display:grid;grid-template-columns:1.4fr .7fr .7fr 1.4fr;transform:skewX(-10deg);font:400 26px/1.1 Anton,Impact,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5);margin:12px 10px 16px;overflow-wrap:anywhere}
+.bar>div{padding:20px 4px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.t1{background:#19e3ff;color:#06141a}.t2{background:#ff2e88;color:#14040b}
+.sa,.sb{background:#fff;color:#0c0d12;font-size:64px;padding:10px 4px!important}
+.bar .club{font:500 11px Archivo;opacity:.85}
+.ctl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ctl button{height:48px;font-size:24px}
+#full{background:#19e3ff;color:#06141a;font:400 22px Anton,Impact,sans-serif;letter-spacing:2px;text-transform:uppercase;height:54px;clip-path:polygon(3% 0,100% 0,97% 100%,0 100%)}
+.pen[aria-pressed=true]{background:#fff;color:#0c0d12}
+#league th{background:var(--card);color:#a3a9c2;font-weight:500}
+#league tr.first td:first-child{border-left-color:#19e3ff}
+#league tr.last td:first-child{border-left-color:#ff2e88}
+#league tr.first td{color:#19e3ff;font-weight:700}
 </style>
 <claude-header>
 <svg viewBox="0 0 100 100" width="38" height="38" aria-hidden="true"><circle cx="50" cy="62" r="33" fill="#fff"/><path d="M50 49l14 10-5 16H41l-5-16z" fill="#101848"/><path d="M27 36L22 7l18 14L50 3l10 18L78 7l-5 29z" fill="#ffd23f"/></svg>
@@ -190,7 +227,7 @@ const level=(m,d)=>{
   if(tie.some(open))return false;
   const [f,v]=agg(tie);return f===v;
 };
-const side=(name,k)=>`<div><div><b>${esc(name)}</b>${club(name)}</div><div class="num">${draft[k]}</div><div class="step"><button data-k="${k}" data-d="-1" aria-label="${T('Remove goal','Gól levonása')}">−</button><button data-k="${k}" data-d="1" aria-label="${T('Add goal','Gól hozzáadása')}">+</button></div></div>`;
+const steps=k=>`<button data-k="${k}" data-d="-1" aria-label="${T('Remove goal','Gól levonása')}">−</button><button data-k="${k}" data-d="1" aria-label="${T('Add goal','Gól hozzáadása')}">+</button>`;
 
 function render(){
   const on=S.teams.length>0,past=S.past||[];
@@ -202,6 +239,7 @@ function render(){
   $('stats').hidden=!ready;
   const rn=runs(),[ha,hd,hb]=h2h(h2a,h2b),opts=v=>CORE.map(n=>`<option${n===v?' selected':''}>${n}</option>`).join('');
   $('stats').innerHTML=`<h2>${T('Win record','Győzelmi arány')}</h2><table><thead><tr><th>#</th><th>${T('Player','Játékos')}</th><th>${T('Played','Meccs')}</th><th>${T('Won','Győzelem')}</th><th>${T('Win %','Győzelmi %')}</th><th title="${T('Current win streak','Aktuális győzelmi sorozat')}">${T('Streak','Sorozat')}</th><th title="${T('Best win streak','Legjobb győzelmi sorozat')}">${T('Best','Rekord')}</th></tr></thead><tbody>`+stats().map((r,j)=>`<tr><td>${j+1}</td><td>${r.n}</td><td>${r.p}</td><td>${r.w}</td><td>${r.p?Math.round(100*r.w/r.p)+'%':'–'}</td><td>${rn.get(r.n).cur}</td><td>${rn.get(r.n).best}</td></tr>`).join('')+`</tbody></table><h2>${T('Head-to-head','Egymás ellen')}</h2><div class="row"><select data-h="a">${opts(h2a)}</select><select data-h="b">${opts(h2b)}</select></div><p class="h2h">${h2a===h2b?T('Pick two different players.','Válassz két különböző játékost.'):`<b>${h2a} ${ha}</b> · ${hd} ${T('draws','döntetlen')} · <b>${hb} ${h2b}</b>`}</p>`;
+  $('stats').innerHTML+=rivalHtml();
   $('mh').hidden=!ready;
   $('mhlist').innerHTML=chrono().reverse().slice(0,40).map(({c,g})=>`<div class="mhitem"><span class="msg">${esc(fmt(c.date))}</span> ${esc(c.teams[g.h])} <b>${g.x} : ${g.y}</b> ${esc(c.teams[g.a])}${g.x===g.y&&g.p!=null?' ('+esc(c.teams[g.p])+T(' won pens',' tizenegyesekkel')+')':''}</div>`).join('')||`<p class="msg">${T('No matches yet.','Még nincs meccs.')}</p>`;
   $('undo').hidden=!S.games.some(g=>!open(g));
@@ -226,10 +264,10 @@ function render(){
       }
       if(level(g,draft))extra+='<p>'+T('Level! Who won on penalties?','Döntetlen! Ki nyerte a tizenegyespárbajt?')+'</p><div class="sides">'+[g.h,g.a].map(n=>`<button class="pen" data-p="${n}" aria-pressed="${draft.p===n}">${esc(S.teams[n])}</button>`).join('')+'</div>';
     }
-    $('board').innerHTML=`<div>${title}</div><div class="sides">${side(S.teams[g.h],'x')}${side(S.teams[g.a],'y')}</div>${extra}<button id="full">${open(g)?T('Full time','Lefújás'):T('Save new score','Eredmény mentése')}</button>`;
+    $('board').innerHTML=`<div>${title}</div><div class="bar"><div class="t1">${esc(S.teams[g.h])}${club(S.teams[g.h])}</div><div class="sa">${draft.x}</div><div class="sb">${draft.y}</div><div class="t2">${esc(S.teams[g.a])}${club(S.teams[g.a])}</div></div><div class="ctl">${steps('x')}${steps('y')}</div>${extra}<button id="full">${open(g)?T('Full time','Lefújás'):T('Save new score','Eredmény mentése')}</button>`;
   }else{
     const w=winners(S);
-    $('board').innerHTML=`<h2>${w.length>1?T('It’s a tie at the top!','Holtverseny az élen!'):'🏆 '+esc(w[0])+T(' wins the cup!',' nyerte a kupát!')}</h2><p>${T('Tap a match below to fix a score.','Javításhoz koppints egy meccsre.')}</p>`;
+    $('board').innerHTML=`<h2>${w.length>1?T('It’s a tie at the top!','Holtverseny az élen!'):'🏆 '+esc(w[0])+T(' wins the cup!',' nyerte a kupát!')}</h2>${awardsHtml(S)}<p>${T('Tap a match below to fix a score.','Javításhoz koppints egy meccsre.')}</p>`;
   }
   const nm=(m,n)=>esc(S.teams[n])+(ko&&m.p===n?T(' (won pens)',' (tizenegyesekkel)'):'')+club(S.teams[n]);
   const byes=ko?S.draw.filter((n,j)=>j%2===0&&S.draw[j+1]<0):[];
@@ -347,6 +385,38 @@ function h2h(a,b){
     if(v==null)d++;else if((v===g.h)===home)wa++;else wb++;
   });
   return[wa,d,wb];
+}
+function awardsHtml(c){
+  const t=table(c).filter(r=>r.p);if(!t.length)return'';
+  const top=f=>{const v=Math.max(...t.map(f));return t.filter(r=>f(r)===v)};
+  const names=a=>a.map(r=>esc(r.n)).join(', ');
+  const att=top(r=>r.f/r.p),def=top(r=>-r.g/r.p);
+  const bw=c.games.filter(g=>!open(g)).reduce((m,g)=>Math.abs(g.x-g.y)>(m?Math.abs(m.x-m.y):0)?g:m,null);
+  const L=[`🎯 ${T('Best attack','Legjobb támadás')}: <b>${names(att)}</b> (${att[0].f} ${T('goals','gól')})`,`🧱 ${T('Best defence','Legjobb védekezés')}: <b>${names(def)}</b> (${def[0].g} ${T('conceded','kapott')})`];
+  if(bw)L.push(`💥 ${T('Biggest win','Legnagyobb győzelem')}: <b>${esc(c.teams[bw.h])} ${bw.x} : ${bw.y} ${esc(c.teams[bw.a])}</b>`);
+  if(!c.ko&&t.length>2&&t[0].pts!==t[t.length-1].pts)L.push(`🥄 ${T('Wooden spoon','Fakanál')}: <b>${esc(t[t.length-1].n)}</b>`);
+  return `<div class="awards">${L.map(x=>`<div>${x}</div>`).join('')}</div>`;
+}
+function rivalries(){
+  const pr=new Map();let big=null;
+  chrono().forEach(({c,g})=>{
+    const H=c.teams[g.h].split(' & '),A=c.teams[g.a].split(' & '),v=verdict(g);
+    H.forEach(a=>A.forEach(b=>{
+      if(!CORE.includes(a)||!CORE.includes(b))return;
+      const k=[a,b].sort().join('|'),o=pr.get(k)||{k,n:0,w:{}};
+      o.n++;if(v!=null){const win=v===g.h?a:b;o.w[win]=(o.w[win]||0)+1}
+      pr.set(k,o);
+    }));
+    const m=Math.abs(g.x-g.y);
+    if(m>0&&(!big||m>big.m))big={m,c,g};
+  });
+  return{top:[...pr.values()].sort((x,y)=>y.n-x.n)[0],big};
+}
+function rivalHtml(){
+  const {top,big}=rivalries();
+  if(!top)return'';
+  const [a,b]=top.k.split('|'),wa=top.w[a]||0,wb=top.w[b]||0;
+  return `<h2>${T('Rivalries','Rivalizálások')}</h2><div class="card2"><p>${T('Most played','Legtöbbször játszott')}<br><b>${a} vs ${b}</b> · ${top.n} ${T('matches','meccs')}<br>${a} ${wa} · ${top.n-wa-wb} ${T('draws','döntetlen')} · ${wb} ${b}</p>${big?`<p>${T('Biggest win ever','Valaha volt legnagyobb győzelem')}<br><b>${esc(big.c.teams[big.g.h])} ${big.g.x} : ${big.g.y} ${esc(big.c.teams[big.g.a])}</b> · ${esc(fmt(big.c.date))}</p>`:''}</div>`;
 }
 function applyLang(){
   const q=s=>document.querySelector(s);
