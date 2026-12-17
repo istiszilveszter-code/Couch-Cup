@@ -111,6 +111,10 @@ select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var
 </section>
 <section id="stats" hidden></section>
 <section id="history" hidden></section>
+<button class="wide" id="export">Save backup</button>
+<button class="wide" id="import">Restore backup</button>
+<p class="msg" id="bhint">Restoring replaces what’s on this phone.</p>
+<input type="file" id="file" accept=".txt,.json" hidden>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -331,7 +335,10 @@ function applyLang(){
    [q('#play>h2'),'All matches','Összes meccs'],
    [$('more'),'Add another round','Még egy kör'],
    [$('reset'),'New tournament','Új bajnokság'],
-   [q('#clubs summary'),'Clubs','Klubok']
+   [q('#clubs summary'),'Clubs','Klubok'],
+   [$('export'),'Save backup','Biztonsági mentés'],
+   [$('import'),'Restore backup','Mentés visszaállítása'],
+   [$('bhint'),'Restoring replaces what’s on this phone.','A visszaállítás felülírja a telefonon lévő adatokat.']
   ].forEach(([el,en,hu])=>el.lastChild.textContent=T(en,hu));
   const heads=T('#|Name|Pl|W|D|L|GF|GA|GD|Pts','#|Játékos|M|Gy|D|V|LG|KG|GK|P').split('|');
   const tips=T('||Played|Won|Drawn|Lost|Goals for|Goals against|Goal difference|Points','||Meccsek|Győzelem|Döntetlen|Vereség|Lőtt gól|Kapott gól|Gólkülönbség|Pont').split('|');
@@ -341,6 +348,22 @@ $('lang').onclick=()=>{lang=T('hu','en');try{localStorage.setItem('lang',lang)}c
 applyLang();
 $('core').innerHTML=CORE.map(n=>`<label><input type="checkbox" value="${n}" checked><span>${n}</span></label>`).join('');
 $('clubs').onchange=e=>{S.clubs=S.teams.map((_,j)=>j==e.target.dataset.c?e.target.value:S.clubs?.[j]||'');render();save()};
+$('export').onclick=async()=>{
+  const name='couch-cup-backup-'+new Date().toISOString().slice(0,10)+'.txt';
+  const file=new File([JSON.stringify(S)],name,{type:'text/plain'});
+  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();
+};
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(!Array.isArray(d.teams)||!Array.isArray(d.games))throw 0;
+    S=d;sel=draft=null;tab='play';render();save();
+    alert(T('Backup restored.','Mentés visszaállítva.'));
+  }catch(err){alert(T('That isn’t a Couch Cup backup.','Ez nem Couch Cup mentés.'))}
+};
 $('history').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='wipe'){
