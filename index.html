@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Couch Cup</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Couch Cup">
@@ -120,6 +120,9 @@ nav button[aria-pressed=true]{color:#fff;border-bottom-color:#19e3ff}
 .menu{display:grid;gap:14px;margin:18px 0 6px}
 .menu button{min-height:88px;font:400 30px Anton,Impact,sans-serif;letter-spacing:2px;text-transform:uppercase}
 #back{background:#222538;color:#fff;padding:6px 14px;font:700 12px Archivo;letter-spacing:1px;text-transform:uppercase;clip-path:none;transform:skewX(-10deg)}
+*{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+textarea,select{-webkit-user-select:text;user-select:text}
 </style>
 <claude-header>
 <svg viewBox="0 0 100 100" width="38" height="38" aria-hidden="true"><circle cx="50" cy="62" r="33" fill="#fff"/><path d="M50 49l14 10-5 16H41l-5-16z" fill="#101848"/><path d="M27 36L22 7l18 14L50 3l10 18L78 7l-5 29z" fill="#ffd23f"/></svg>
@@ -490,6 +493,7 @@ $('file').onchange=async e=>{
   }catch(err){alert(T('That isn’t a Couch Cup backup.','Ez nem Couch Cup mentés.'))}
 };
 $('home').onclick=e=>{const b=e.target.closest('button[data-go]');if(!b)return;view=b.dataset.go;render();scrollTo(0,0)};
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 $('back').onclick=()=>{view='home';render();scrollTo(0,0)};
 $('history').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
