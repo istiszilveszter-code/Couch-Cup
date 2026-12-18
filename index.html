@@ -117,12 +117,26 @@ nav button[aria-pressed=true]{color:#fff;border-bottom-color:#19e3ff}
 #league tr.first td:first-child{border-left-color:#19e3ff}
 #league tr.last td:first-child{border-left-color:#ff2e88}
 #league tr.first td{color:#19e3ff;font-weight:700}
+.menu{display:grid;gap:14px;margin:18px 0 6px}
+.menu button{min-height:88px;font:400 30px Anton,Impact,sans-serif;letter-spacing:2px;text-transform:uppercase}
+#back{background:#222538;color:#fff;padding:6px 14px;font:700 12px Archivo;letter-spacing:1px;text-transform:uppercase;clip-path:none;transform:skewX(-10deg)}
 </style>
 <claude-header>
 <svg viewBox="0 0 100 100" width="38" height="38" aria-hidden="true"><circle cx="50" cy="62" r="33" fill="#fff"/><path d="M50 49l14 10-5 16H41l-5-16z" fill="#101848"/><path d="M27 36L22 7l18 14L50 3l10 18L78 7l-5 29z" fill="#ffd23f"/></svg>
-<h1>Couch Cup</h1><button id="lang"></button></claude-header>
+<button id="back" hidden>← Home</button><h1>Couch Cup</h1><button id="lang"></button></claude-header>
 <main>
 <p class="msg" id="note">Loading…</p>
+<section id="home" hidden>
+<div class="menu">
+<button class="main" id="goplay">Play</button>
+<button data-go="stats">Stats</button>
+<button data-go="past">Previous tournaments</button>
+</div>
+<h2>Backup</h2>
+<div class="row"><button id="export">Save backup</button><button id="import">Restore backup</button></div>
+<p class="msg" id="bhint">Restoring replaces what’s on this phone.</p>
+<input type="file" id="file" accept=".txt,.json" hidden>
+</section>
 <section id="setup" hidden>
 <h2>Who’s playing?</h2>
 <div class="chips" id="core"></div>
@@ -154,10 +168,6 @@ nav button[aria-pressed=true]{color:#fff;border-bottom-color:#19e3ff}
 <section id="stats" hidden></section>
 <details id="mh" hidden><summary>Match history</summary><div id="mhlist"></div></details>
 <section id="history" hidden></section>
-<button class="wide" id="export">Save backup</button>
-<button class="wide" id="import">Restore backup</button>
-<p class="msg" id="bhint">Restoring replaces what’s on this phone.</p>
-<input type="file" id="file" accept=".txt,.json" hidden>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -167,7 +177,7 @@ const T=(en,hu)=>lang==='hu'?hu:en;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const empty=()=>({teams:[],games:[],past:[]});
 const open=g=>g.x==null||g.y==null;
-let S=empty(),ref=null,ready=false,busy=false,dirty=false,tab='play',sel=null,draft=null;
+let S=empty(),ref=null,ready=false,busy=false,dirty=false,view='home',tab='play',sel=null,draft=null;
 
 function fixtures(n,twice){
   const a=[...Array(n).keys()];if(n%2)a.push(-1);
@@ -231,16 +241,20 @@ const steps=k=>`<button data-k="${k}" data-d="-1" aria-label="${T('Remove goal',
 
 function render(){
   const on=S.teams.length>0,past=S.past||[];
-  $('setup').hidden=!ready||on;$('cup').hidden=!ready||!on;
-  $('history').hidden=!ready||!past.length;
+  const inPlay=view==='play';
+  $('home').hidden=!ready||view!=='home';$('back').hidden=view==='home';
+  $('goplay').textContent=on?T('Continue tournament','Bajnokság folytatása'):T('Play','Játék');
+  $('setup').hidden=!ready||!inPlay||on;$('cup').hidden=!ready||!inPlay||!on;
+  $('history').hidden=!ready||view!=='past';
   const wins=new Map();
   past.forEach(c=>winners(c).forEach(w=>w.split(' & ').forEach(p=>wins.set(p,(wins.get(p)||0)+1))));
   $('history').innerHTML=(wins.size?'<h2>'+T('Trophies','Trófeák')+'</h2><table><tbody>'+[...wins].sort((a,b)=>b[1]-a[1]).map(([p,n])=>`<tr><td>🏆 ${n}</td><td>${esc(p)}</td></tr>`).join('')+'</tbody></table>':'')+'<h2>'+T('Past tournaments','Korábbi bajnokságok')+'</h2>'+past.map((c,j)=>{const w=winners(c);return `<button class="wide" data-old="${j}"><b>${esc(fmt(c.date))}: ${w.length?'🏆 '+esc(w.join(', ')):T('not finished','befejezetlen')}</b><br>${esc(c.teams.join(', '))}</button>`}).join('')+'<button class="wide" id="wipe">'+T('Erase all records','Minden korábbi eredmény törlése')+'</button>';
-  $('stats').hidden=!ready;
+  $('stats').hidden=!ready||view!=='stats';
+  if(!past.length)$('history').innerHTML='<h2>'+T('Past tournaments','Korábbi bajnokságok')+'</h2><p class="msg">'+T('No past tournaments yet.','Még nincs korábbi bajnokság.')+'</p>';
   const rn=runs(),[ha,hd,hb]=h2h(h2a,h2b),opts=v=>CORE.map(n=>`<option${n===v?' selected':''}>${n}</option>`).join('');
   $('stats').innerHTML=`<h2>${T('Win record','Győzelmi arány')}</h2><table><thead><tr><th>#</th><th>${T('Player','Játékos')}</th><th>${T('Played','Meccs')}</th><th>${T('Won','Győzelem')}</th><th>${T('Win %','Győzelmi %')}</th><th title="${T('Current win streak','Aktuális győzelmi sorozat')}">${T('Streak','Sorozat')}</th><th title="${T('Best win streak','Legjobb győzelmi sorozat')}">${T('Best','Rekord')}</th></tr></thead><tbody>`+stats().map((r,j)=>`<tr><td>${j+1}</td><td>${r.n}</td><td>${r.p}</td><td>${r.w}</td><td>${r.p?Math.round(100*r.w/r.p)+'%':'–'}</td><td>${rn.get(r.n).cur}</td><td>${rn.get(r.n).best}</td></tr>`).join('')+`</tbody></table><h2>${T('Head-to-head','Egymás ellen')}</h2><div class="row"><select data-h="a">${opts(h2a)}</select><select data-h="b">${opts(h2b)}</select></div><p class="h2h">${h2a===h2b?T('Pick two different players.','Válassz két különböző játékost.'):`<b>${h2a} ${ha}</b> · ${hd} ${T('draws','döntetlen')} · <b>${hb} ${h2b}</b>`}</p>`;
   $('stats').innerHTML+=rivalHtml();
-  $('mh').hidden=!ready;
+  $('mh').hidden=!ready||view!=='stats';
   $('mhlist').innerHTML=chrono().reverse().slice(0,40).map(({c,g})=>`<div class="mhitem"><span class="msg">${esc(fmt(c.date))}</span> ${esc(c.teams[g.h])} <b>${g.x} : ${g.y}</b> ${esc(c.teams[g.a])}${g.x===g.y&&g.p!=null?' ('+esc(c.teams[g.p])+T(' won pens',' tizenegyesekkel')+')':''}</div>`).join('')||`<p class="msg">${T('No matches yet.','Még nincs meccs.')}</p>`;
   $('undo').hidden=!S.games.some(g=>!open(g));
   if(!on)return;
@@ -442,6 +456,10 @@ function applyLang(){
    [$('draw'),'Draw clubs','Klubok sorsolása'],
    [$('undo'),'Undo last result','Utolsó eredmény visszavonása'],
    [q('#mh summary'),'Match history','Meccselőzmények'],
+   [q('[data-go=stats]'),'Stats','Statisztikák'],
+   [q('[data-go=past]'),'Previous tournaments','Korábbi bajnokságok'],
+   [q('#home h2'),'Backup','Mentés'],
+   [$('back'),'← Home','← Főmenü'],
    [$('export'),'Save backup','Biztonsági mentés'],
    [$('import'),'Restore backup','Mentés visszaállítása'],
    [$('bhint'),'Restoring replaces what’s on this phone.','A visszaállítás felülírja a telefonon lévő adatokat.']
@@ -471,6 +489,8 @@ $('file').onchange=async e=>{
     alert(T('Backup restored.','Mentés visszaállítva.'));
   }catch(err){alert(T('That isn’t a Couch Cup backup.','Ez nem Couch Cup mentés.'))}
 };
+$('home').onclick=e=>{const b=e.target.closest('button[data-go]');if(!b)return;view=b.dataset.go;render();scrollTo(0,0)};
+$('back').onclick=()=>{view='home';render();scrollTo(0,0)};
 $('history').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='wipe'){
@@ -479,7 +499,7 @@ $('history').onclick=e=>{
     setTimeout(()=>{delete b.dataset.sure;b.textContent=T('Erase all records','Minden korábbi eredmény törlése')},3000);return;
   }
   const [c]=S.past.splice(Number(b.dataset.old),1);
-  S={...c,past:archive()};sel=draft=null;tab='table';render();save();scrollTo(0,0);
+  S={...c,past:archive()};sel=draft=null;tab='table';view='play';render();save();scrollTo(0,0);
 };
 async function save(){
   if(!ref){try{localStorage.setItem('cup',JSON.stringify(S))}catch(e){}return}
