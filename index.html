@@ -211,6 +211,9 @@ button {
   padding: 14px 4px;
   color: var(--mute);
 }
+.modes label:nth-child(3) {
+  grid-column: 1 / -1;
+}
 .modes b {
   display: block;
   font:
@@ -513,6 +516,7 @@ th:nth-child(2) {
 <div class="modes">
 <label><input type="radio" name="mode" checked><span><b>League</b>Everyone plays everyone</span></label>
 <label><input type="radio" name="mode" id="ko"><span><b>Knockout</b>Lose and you’re out</span></label>
+<label><input type="radio" name="mode" id="cl"><span><b>Champions League</b>Everyone gets a Champions League club</span></label>
 </div>
 <label><input type="checkbox" id="duo"> 2v2 with random partners</label>
 <label><input type="checkbox" id="twice"> Play twice (knockout: two legs, one-match final)</label>
@@ -794,12 +798,14 @@ function render() {
   $("clublist").innerHTML = S.teams
     .map(
       (n, j) =>
-        `<label><b>${esc(n)}</b><select data-c="${j}"><option value="">${T("Pick a club", "Válassz klubot")}</option>${clubOptions}</select></label>`,
+        `<label><b>${esc(n)}</b><select data-c="${j}"><option value="">${T("Pick a club", "Válassz klubot")}</option>${S.cl ? clOptions : clubOptions}</select></label>`,
     )
     .join("");
   $("clublist")
     .querySelectorAll("select")
     .forEach((s, j) => (s.value = S.clubs?.[j] || ""));
+  $("pool").hidden = !!S.cl;
+  $("draw").style.gridColumn = S.cl ? "1 / -1" : "";
   const ko = !!S.ko;
   if (ko) tab = "play";
   document.querySelector("nav").hidden = ko;
@@ -860,7 +866,7 @@ function render() {
           "</div>";
     }
     $("board").innerHTML =
-      `<div>${title}</div><div class="bar"><div class="t1">${esc(S.teams[g.h])}${club(S.teams[g.h])}</div><div class="sa">${draft.x}</div><div class="sb">${draft.y}</div><div class="t2">${esc(S.teams[g.a])}${club(S.teams[g.a])}</div></div><div class="ctl">${steps("x")}${steps("y")}</div>${extra}<button id="full">${open(g) ? T("Full time", "Lefújás") : T("Save new score", "Eredmény mentése")}</button>`;
+      `<div>${S.cl ? "Champions League · " : ""}${title}</div><div class="bar"><div class="t1">${esc(S.teams[g.h])}${club(S.teams[g.h])}</div><div class="sa">${draft.x}</div><div class="sb">${draft.y}</div><div class="t2">${esc(S.teams[g.a])}${club(S.teams[g.a])}</div></div><div class="ctl">${steps("x")}${steps("y")}</div>${extra}<button id="full">${open(g) ? T("Full time", "Lefújás") : T("Save new score", "Eredmény mentése")}</button>`;
   } else {
     const w = winners(S);
     $("board").innerHTML =
@@ -929,6 +935,7 @@ function archive() {
       date: S.date || Date.now(),
       clubs: S.clubs || [],
       ...(S.ko && { ko: true, draw: S.draw, legs: S.legs }),
+      ...(S.cl && { cl: true }),
     });
   return list.slice(0, 50);
 }
@@ -1126,6 +1133,45 @@ const CLUBS = {
   "Ligue 1":
     "Angers,Auxerre,Brest,Le Havre,Le Mans,Lens,Lille,Lorient,Lyon,Marseille,Monaco,Nice,Paris FC,Paris Saint-Germain,Rennes,Strasbourg,Toulouse,Troyes",
 };
+const CL_CLUBS = [
+  "AEK Athens",
+  "Arsenal",
+  "Aston Villa",
+  "Atlético Madrid",
+  "Barcelona",
+  "Bayern München",
+  "Bodø/Glimt",
+  "Borussia Dortmund",
+  "Club Brugge",
+  "Como",
+  "Fenerbahçe",
+  "Feyenoord",
+  "Galatasaray",
+  "Inter",
+  "LASK",
+  "Lens",
+  "Lille",
+  "Liverpool",
+  "Manchester City",
+  "Manchester United",
+  "Napoli",
+  "Paris Saint-Germain",
+  "Porto",
+  "PSV Eindhoven",
+  "RB Leipzig",
+  "Real Betis",
+  "Real Madrid",
+  "Roma",
+  "Sabah",
+  "Shakhtar Donetsk",
+  "Slavia Praha",
+  "Slovan Bratislava",
+  "Sporting CP",
+  "Stuttgart",
+  "Villarreal",
+  "Viking",
+];
+const clOptions = CL_CLUBS.map((n) => `<option>${n}</option>`).join("");
 const clubOptions = Object.entries(CLUBS)
   .map(
     ([l, c]) =>
@@ -1274,9 +1320,15 @@ function applyLang() {
       "Everyone plays everyone",
       "Mindenki játszik mindenkivel",
     ],
-    [q(".modes label:last-child b"), "Knockout", "Kieséses"],
+    [q(".modes label:nth-child(2) b"), "Knockout", "Kieséses"],
+    [q(".modes label:nth-child(3) b"), "Champions League", "Bajnokok Ligája"],
     [
-      q(".modes label:last-child span"),
+      q(".modes label:nth-child(3) span"),
+      "Everyone gets a Champions League club",
+      "Mindenki kap egy BL-klubot",
+    ],
+    [
+      q(".modes label:nth-child(2) span"),
       "Lose and you’re out",
       "Aki veszít, kiesik",
     ],
@@ -1462,12 +1514,17 @@ $("start").onclick = () => {
     );
   }
   const ko = $("ko").checked,
+    cl = $("cl").checked,
     twice = $("twice").checked;
   S = { teams: n, games: [], date: Date.now(), past: S.past || [] };
   if (ko) {
     Object.assign(S, { ko: true, legs: twice ? 2 : 1, draw: drawUp(n.length) });
     S.games = bracket(S);
   } else S.games = fixtures(n.length, twice);
+  if (cl) {
+    S.cl = true;
+    S.clubs = shuffle([...CL_CLUBS]).slice(0, n.length);
+  }
   sel = draft = null;
   tab = "play";
   $("clubs").open = true;
@@ -1517,10 +1574,12 @@ $("cup").onclick = (e) => {
     }
   } else if (b.id === "draw") {
     const pool = shuffle(
-      ($("pool").value
-        ? CLUBS[$("pool").value]
-        : Object.values(CLUBS).join(",")
-      ).split(","),
+      S.cl
+        ? [...CL_CLUBS]
+        : ($("pool").value
+            ? CLUBS[$("pool").value]
+            : Object.values(CLUBS).join(",")
+          ).split(","),
     );
     S.clubs = S.teams.map((_, j) => pool[j]);
     save();
