@@ -7,128 +7,494 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0c0d12">
 <link rel="apple-touch-icon" href="icon.png">
-<meta name="claude:search" content="A simple football video game tournament scoreboard for friends. Enter names, play 1v1 or 2v2, tap goals on a big scoreboard and follow the leaderboard. A FIFA-style league table, round robin and knockout tracker, in English or Hungarian.">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#edf1fb;--card:#fff;--ink:#101848;--mute:#596089;--line:#d6dcef;--blue:#2257d0;--gold:#ffd23f;--lead:#ffeaa0;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0a0f2c;--card:#151d48;--ink:#eef1ff;--mute:#9aa3cf;--line:#29346c;--lead:#5d4b0c}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0a0f2c;--card:#151d48;--ink:#eef1ff;--mute:#9aa3cf;--line:#29346c;--lead:#5d4b0c}
-html{scroll-padding-top:env(safe-area-inset-top,0)}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.4 Rubik,system-ui,sans-serif}
-[hidden]{display:none!important}
-claude-header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#14246a;color:#fff;--claude-color:#fff;--claude-background:#14246a}
-h1{margin:0;flex:1;font:600 32px/1 Teko,Impact,sans-serif}
-h2{font-size:17px;margin:22px 0 8px}
-main{max-width:520px;margin:auto;padding:0 14px 30px}
-textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px}
-textarea{width:100%;box-sizing:border-box;padding:12px}
-button{padding:11px 14px;cursor:pointer}
-label{display:block;margin:10px 0}
-.wide{width:100%;margin-top:10px}
-.main{background:var(--blue);color:#fff;border:0;font-weight:600}
-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
-nav button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
-#board{background:linear-gradient(#14246a,#2460d8);color:#fff;border-radius:20px;padding:16px;text-align:center}
-.sides{display:grid;grid-template-columns:1fr 1fr;gap:12px;overflow-wrap:anywhere}
-.sides>div{display:flex;flex-direction:column;justify-content:space-between}
-.num{font:600 96px/1 Teko,Impact,sans-serif}
-.step{display:grid;grid-template-columns:1fr 2fr;gap:6px}
-.step button{background:#ffffff26;color:#fff;border:0;font-size:24px}
-#full{width:100%;margin-top:12px;background:var(--gold);color:#101848;border:0;font-weight:600}
-ul{list-style:none;padding:0;margin:0}
-li button{display:grid;grid-template-columns:1fr 60px 1fr;gap:6px;width:100%;margin-bottom:7px;overflow-wrap:anywhere}
-li span:first-child{text-align:right}li span:last-child{text-align:left}
-table{width:100%;border-collapse:collapse;background:var(--card)}
-th,td{padding:9px 4px;text-align:center;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-th{color:var(--mute);font-weight:400}td:nth-child(2),th:nth-child(2){text-align:left}
-tr.top{background:var(--lead);font-weight:600}
-.msg{color:var(--mute)}
-nav[hidden]+#play{margin-top:14px}
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
-.modes label{margin:0;position:relative}
-.modes input{position:absolute;opacity:0}
-.modes span{display:block;height:100%;box-sizing:border-box;padding:18px 8px;text-align:center;background:var(--card);border:2px solid var(--line);border-radius:16px;font-size:14px;cursor:pointer}
-.modes b{display:block;font:600 34px/1.1 Teko,Impact,sans-serif}
-.modes input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff}
-.modes input:focus-visible+span{outline:3px solid var(--gold)}
-.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-.chips label{margin:0;position:relative}
-.chips input{position:absolute;opacity:0}
-.chips span{display:block;padding:14px 4px;text-align:center;background:var(--card);border:2px solid var(--line);border-radius:14px;color:var(--mute);cursor:pointer}
-.chips input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
-.chips input:checked+span::before{content:'✓ '}
-.chips input:focus-visible+span{outline:3px solid var(--gold)}
-.confetti{position:fixed;top:-20px;width:8px;height:14px;z-index:20;pointer-events:none;animation:fall linear forwards}
-@keyframes fall{to{transform:translate(var(--drift),110vh) rotate(720deg)}}
-#lang{background:#ffffff26;color:#fff;border:0;padding:6px 12px}
-#clubs,#mh{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:14px}
-summary{cursor:pointer;font-weight:600}
-#clublist label{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;align-items:center;margin:8px 0 0}
-select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px;min-width:0}
-.club{display:block;font-size:12px;font-weight:400;opacity:.75}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.h2h{font-size:18px;text-align:center}
-#stats table{font-size:14px}
-.mhitem{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
-.card2{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 14px;margin-bottom:10px}
-.card2 p{padding:8px 0}
-.awards{margin:10px 0;text-align:left;font-size:15px}
-.awards div{padding:3px 0}
-#league{font-size:14px}
-#league th{background:#37003c;color:#fff;font-weight:600;padding:9px 2px}
-#league td{padding:8px 2px}
-#league td:first-child{border-left:4px solid transparent}
-#league tr.first td:first-child{border-left-color:#1e6bff}
-#league tr.last td:first-child{border-left-color:#e0245e}
-#league td:last-child{font-weight:600}
-.who{display:flex;align-items:center;gap:5px;text-align:left;overflow-wrap:anywhere}
-.form i{display:inline-block;width:14px;height:14px;margin:2px 2px 0 0;border-radius:50%;font:600 8px/14px Rubik,sans-serif;color:#fff;text-align:center}
-.W{background:#12805c}.D{background:#7a7a86}.L{background:#d7263d}
-.pen{color:#fff;background:#ffffff26;border:0}.pen[aria-pressed=true]{background:#fff;color:#101848;font-weight:600}
-:root:root:root{color-scheme:dark;--bg:#0c0d12;--card:#161826;--ink:#fff;--mute:#a3a9c2;--line:#262a40;--blue:#19e3ff;--gold:#19e3ff;--lead:#0c0d12}
-body{font:400 16px/1.4 Archivo,system-ui,sans-serif;background:linear-gradient(115deg,rgba(25,227,255,.12) 0 24%,transparent 24%),linear-gradient(295deg,rgba(255,46,136,.12) 0 20%,transparent 20%),#0c0d12;background-attachment:fixed}
-claude-header{background:transparent;--claude-background:transparent}
-claude-header svg{display:none}
-h1{font:400 36px/1 Anton,Impact,sans-serif;letter-spacing:2px;text-transform:uppercase}
-h2{font:400 20px/1.2 Anton,Impact,sans-serif;letter-spacing:1px;text-transform:uppercase}
-#lang{background:#ff2e88;color:#14040b;border-radius:0;transform:skewX(-10deg);clip-path:none;font:700 12px Archivo;letter-spacing:2px;padding:6px 14px;text-transform:uppercase}
-button{border:0;border-radius:0;background:#222538;color:#fff;font-family:Archivo,sans-serif;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%)}
-textarea,select,#clubs,#mh,.card2{border-radius:0}
-textarea{background:var(--card);border:1px solid var(--line)}
-.main{background:#19e3ff;color:#06141a;font-weight:700}
-nav{display:flex;gap:18px;margin:14px 0}
-nav button,nav button[aria-pressed=true]{background:none;clip-path:none;padding:6px 0;font:400 20px Anton,Impact,sans-serif;letter-spacing:1px;color:#a3a9c2;border-bottom:4px solid transparent}
-nav button[aria-pressed=true]{color:#fff;border-bottom-color:#19e3ff}
-.modes span,.chips span{border:0;border-radius:0;background:#222538;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%)}
-.modes b{font:400 26px/1.1 Anton,Impact,sans-serif;letter-spacing:1px}
-.modes input:checked+span,.chips input:checked+span{background:#19e3ff;color:#06141a}
-#board{background:none;padding:0;border-radius:0}
-#board>div:first-child{font:500 12px Archivo;letter-spacing:2px;text-transform:uppercase;color:#a3a9c2}
-.bar{display:grid;grid-template-columns:1.4fr .7fr .7fr 1.4fr;transform:skewX(-10deg);font:400 26px/1.1 Anton,Impact,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5);margin:12px 10px 16px;overflow-wrap:anywhere}
-.bar>div{padding:20px 4px;display:flex;flex-direction:column;justify-content:center;align-items:center}
-.t1{background:#19e3ff;color:#06141a}.t2{background:#ff2e88;color:#14040b}
-.sa,.sb{background:#fff;color:#0c0d12;font-size:64px;padding:10px 4px!important}
-.bar .club{font:500 11px Archivo;opacity:.85}
-.ctl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.ctl button{height:48px;font-size:24px}
-#full{background:#19e3ff;color:#06141a;font:400 22px Anton,Impact,sans-serif;letter-spacing:2px;text-transform:uppercase;height:54px;clip-path:polygon(3% 0,100% 0,97% 100%,0 100%)}
-.pen[aria-pressed=true]{background:#fff;color:#0c0d12}
-#league th{background:var(--card);color:#a3a9c2;font-weight:500}
-#league tr.first td:first-child{border-left-color:#19e3ff}
-#league tr.last td:first-child{border-left-color:#ff2e88}
-#league tr.first td{color:#19e3ff;font-weight:700}
-.menu{display:grid;gap:14px;margin:18px 0 6px}
-.menu button{min-height:88px;font:400 30px Anton,Impact,sans-serif;letter-spacing:2px;text-transform:uppercase}
-#back{background:#222538;color:#fff;padding:6px 14px;font:700 12px Archivo;letter-spacing:1px;text-transform:uppercase;clip-path:none;transform:skewX(-10deg)}
-*{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-textarea,select{-webkit-user-select:text;user-select:text}
+:root {
+  color-scheme: dark;
+  --card: #161826;
+  --ink: #fff;
+  --mute: #a3a9c2;
+  --line: #262a40;
+  --cyan: #19e3ff;
+  --pink: #ff2e88;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
+}
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0);
+}
+* {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font:
+    400 16px/1.4 Archivo,
+    system-ui,
+    sans-serif;
+  background:
+    linear-gradient(115deg, rgba(25, 227, 255, 0.12) 0 24%, transparent 24%),
+    linear-gradient(295deg, rgba(255, 46, 136, 0.12) 0 20%, transparent 20%),
+    #0c0d12;
+  background-attachment: fixed;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+textarea,
+select {
+  -webkit-user-select: text;
+  user-select: text;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+}
+main {
+  max-width: 520px;
+  margin: auto;
+  padding: 0 14px 30px;
+}
+h1 {
+  margin: 0;
+  flex: 1;
+  font:
+    400 36px/1 Anton,
+    Impact,
+    sans-serif;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+h2 {
+  margin: 22px 0 8px;
+  font:
+    400 20px/1.2 Anton,
+    Impact,
+    sans-serif;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+label {
+  display: block;
+  margin: 10px 0;
+}
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.msg {
+  color: var(--mute);
+}
+textarea,
+select,
+button {
+  font: inherit;
+}
+textarea,
+select {
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0;
+}
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+}
+select {
+  padding: 9px;
+  min-width: 0;
+}
+button {
+  padding: 11px 14px;
+  cursor: pointer;
+  color: #fff;
+  background: #222538;
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%);
+}
+.wide {
+  width: 100%;
+  margin-top: 10px;
+}
+.main {
+  background: var(--cyan);
+  color: #06141a;
+  font-weight: 700;
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+#lang,
+#back {
+  padding: 6px 14px;
+  font: 700 12px Archivo;
+  text-transform: uppercase;
+  transform: skewX(-10deg);
+  clip-path: none;
+}
+#lang {
+  background: var(--pink);
+  color: #14040b;
+  letter-spacing: 2px;
+}
+#back {
+  letter-spacing: 1px;
+}
+.menu {
+  display: grid;
+  gap: 14px;
+  margin: 18px 0 6px;
+}
+.menu button {
+  min-height: 88px;
+  font:
+    400 30px Anton,
+    Impact,
+    sans-serif;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0;
+}
+.chips {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.modes label,
+.chips label {
+  margin: 0;
+  position: relative;
+}
+.modes input,
+.chips input {
+  position: absolute;
+  opacity: 0;
+}
+.modes span,
+.chips span {
+  display: block;
+  box-sizing: border-box;
+  text-align: center;
+  background: #222538;
+  cursor: pointer;
+  clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%);
+}
+.modes span {
+  height: 100%;
+  padding: 18px 8px;
+  font-size: 14px;
+}
+.chips span {
+  padding: 14px 4px;
+  color: var(--mute);
+}
+.modes b {
+  display: block;
+  font:
+    400 26px/1.1 Anton,
+    Impact,
+    sans-serif;
+  letter-spacing: 1px;
+}
+.modes input:checked + span,
+.chips input:checked + span {
+  background: var(--cyan);
+  color: #06141a;
+}
+.chips input:checked + span {
+  font-weight: 600;
+}
+.chips input:checked + span::before {
+  content: "✓ ";
+}
+.modes input:focus-visible + span,
+.chips input:focus-visible + span {
+  outline: 3px solid var(--cyan);
+}
+nav {
+  display: flex;
+  gap: 18px;
+  margin: 14px 0;
+}
+nav[hidden] + #play {
+  margin-top: 14px;
+}
+nav button {
+  padding: 6px 0;
+  background: none;
+  clip-path: none;
+  color: var(--mute);
+  font:
+    400 20px Anton,
+    Impact,
+    sans-serif;
+  letter-spacing: 1px;
+  border-bottom: 4px solid transparent;
+}
+nav button[aria-pressed="true"] {
+  color: #fff;
+  border-bottom-color: var(--cyan);
+}
+#board {
+  text-align: center;
+}
+#board > div:first-child {
+  font: 500 12px Archivo;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.bar {
+  display: grid;
+  grid-template-columns: 1.4fr 0.7fr 0.7fr 1.4fr;
+  transform: skewX(-10deg);
+  font:
+    400 26px/1.1 Anton,
+    Impact,
+    sans-serif;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  margin: 12px 10px 16px;
+  overflow-wrap: anywhere;
+}
+.bar > div {
+  padding: 20px 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.t1 {
+  background: var(--cyan);
+  color: #06141a;
+}
+.t2 {
+  background: var(--pink);
+  color: #14040b;
+}
+.sa,
+.sb {
+  background: #fff;
+  color: #0c0d12;
+  font-size: 64px;
+  padding: 10px 4px !important;
+}
+.bar .club {
+  font: 500 11px Archivo;
+  opacity: 0.85;
+}
+.ctl {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.ctl button {
+  height: 48px;
+  font-size: 24px;
+}
+.pen {
+  background: #ffffff26;
+}
+.pen[aria-pressed="true"] {
+  background: #fff;
+  color: #0c0d12;
+  font-weight: 600;
+}
+#full {
+  width: 100%;
+  height: 54px;
+  margin-top: 12px;
+  background: var(--cyan);
+  color: #06141a;
+  font:
+    400 22px Anton,
+    Impact,
+    sans-serif;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  clip-path: polygon(3% 0, 100% 0, 97% 100%, 0 100%);
+}
+.awards {
+  margin: 10px 0;
+  text-align: left;
+  font-size: 15px;
+}
+.awards div {
+  padding: 3px 0;
+}
+li button {
+  display: grid;
+  grid-template-columns: 1fr 60px 1fr;
+  gap: 6px;
+  width: 100%;
+  margin-bottom: 7px;
+  overflow-wrap: anywhere;
+}
+li span:first-child {
+  text-align: right;
+}
+li span:last-child {
+  text-align: left;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card);
+}
+th,
+td {
+  padding: 9px 4px;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+th {
+  color: var(--mute);
+  font-weight: 400;
+}
+td:nth-child(2),
+th:nth-child(2) {
+  text-align: left;
+}
+#league,
+#stats table {
+  font-size: 14px;
+}
+#league th {
+  font-weight: 500;
+  padding: 9px 2px;
+}
+#league td {
+  padding: 8px 2px;
+}
+#league td:first-child {
+  border-left: 4px solid transparent;
+}
+#league td:last-child {
+  font-weight: 600;
+}
+#league tr.first td:first-child {
+  border-left-color: var(--cyan);
+}
+#league tr.last td:first-child {
+  border-left-color: var(--pink);
+}
+#league tr.first td {
+  color: var(--cyan);
+  font-weight: 700;
+}
+.who {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.form i {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin: 2px 2px 0 0;
+  border-radius: 50%;
+  font:
+    600 8px/14px Archivo,
+    sans-serif;
+  color: #fff;
+  text-align: center;
+}
+.W {
+  background: #12805c;
+}
+.D {
+  background: #7a7a86;
+}
+.L {
+  background: #d7263d;
+}
+#clubs,
+#mh {
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  margin-top: 14px;
+}
+#clublist label {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0 0;
+}
+.club {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.75;
+}
+.h2h {
+  font-size: 18px;
+  text-align: center;
+}
+.mhitem {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.card2 {
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 4px 14px;
+  margin-bottom: 10px;
+}
+.card2 p {
+  padding: 8px 0;
+}
+.confetti {
+  position: fixed;
+  top: -20px;
+  width: 8px;
+  height: 14px;
+  z-index: 20;
+  pointer-events: none;
+  animation: fall linear forwards;
+}
+@keyframes fall {
+  to {
+    transform: translate(var(--drift), 110vh) rotate(720deg);
+  }
+}
 </style>
-<claude-header>
-<svg viewBox="0 0 100 100" width="38" height="38" aria-hidden="true"><circle cx="50" cy="62" r="33" fill="#fff"/><path d="M50 49l14 10-5 16H41l-5-16z" fill="#101848"/><path d="M27 36L22 7l18 14L50 3l10 18L78 7l-5 29z" fill="#ffd23f"/></svg>
-<button id="back" hidden>← Home</button><h1>Couch Cup</h1><button id="lang"></button></claude-header>
+<header>
+<button id="back" hidden>← Home</button><h1>Couch Cup</h1><button id="lang"></button></header>
 <main>
-<p class="msg" id="note">Loading…</p>
 <section id="home" hidden>
 <div class="menu">
 <button class="main" id="goplay" data-go="play">Play</button>
@@ -173,407 +539,1011 @@ textarea,select{-webkit-user-select:text;user-select:text}
 <section id="history" hidden></section>
 </main>
 <script>
-const $=id=>document.getElementById(id);
-let lang=(navigator.language||'').startsWith('hu')?'hu':'en';
-try{lang=localStorage.getItem('lang')||lang}catch(e){}
-const T=(en,hu)=>lang==='hu'?hu:en;
-const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const empty=()=>({teams:[],games:[],past:[]});
-const open=g=>g.x==null||g.y==null;
-let S=empty(),ref=null,ready=false,busy=false,dirty=false,view='home',tab='play',sel=null,draft=null;
+const $ = (id) => document.getElementById(id);
+let lang = (navigator.language || "").startsWith("hu") ? "hu" : "en";
+try {
+  lang = localStorage.getItem("lang") || lang;
+} catch (e) {}
+const T = (en, hu) => (lang === "hu" ? hu : en);
+const esc = (s) =>
+  String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+const open = (g) => g.x == null || g.y == null;
+let S = { teams: [], games: [], past: [] },
+  view = "home",
+  tab = "play",
+  sel = null,
+  draft = null;
 
-function fixtures(n,twice){
-  const a=[...Array(n).keys()];if(n%2)a.push(-1);
-  const m=a.length,out=[];
-  for(let r=0;r<m-1;r++){
-    for(let i=0;i<m/2;i++){const h=a[i],v=a[m-1-i];if(h>=0&&v>=0)out.push({h,a:v,x:null,y:null})}
-    a.splice(1,0,a.pop());
-  }
-  return twice?out.concat(out.map(g=>({h:g.a,a:g.h,x:null,y:null}))):out;
-}
-function table(c=S){
-  const t=c.teams.map(n=>({n,p:0,w:0,d:0,l:0,f:0,g:0,pts:0,form:[]}));
-  const add=(r,f,g)=>{r.form.push(f>g?'W':f<g?'L':'D');r.p++;r.f+=f;r.g+=g;if(f>g){r.w++;r.pts+=3}else if(f<g)r.l++;else{r.d++;r.pts++}};
-  [...c.games].sort((a,b)=>(a.at||0)-(b.at||0)).forEach(g=>{if(!open(g)){add(t[g.h],g.x,g.y);add(t[g.a],g.y,g.x)}});
-  return t.sort((a,b)=>b.pts-a.pts||(b.f-b.g)-(a.f-a.g)||b.f-a.f);
-}
-const tieOf=(c,m)=>c.games.filter(g=>g.r===m.r&&(g.h===m.h&&g.a===m.a||g.h===m.a&&g.a===m.h));
-function agg(tie){let f=0,v=0;tie.forEach(m=>{const s=m.h===tie[0].h;f+=s?m.x:m.y;v+=s?m.y:m.x});return[f,v]}
-function won(tie){
-  if(tie.some(open))return null;
-  const [f,v]=agg(tie),{h,a}=tie[0];
-  return f>v?h:v>f?a:tie.find(m=>m.p!=null)?.p??null;
-}
-function bracket(c){
-  let round=c.draw;const games=[];
-  for(let r=0;round.length>1;r++){
-    const next=[];
-    for(let i=0;i<round.length;i+=2){
-      const h=round[i],a=round[i+1];
-      if(a<0){next.push(h);continue}
-      const tie=(round.length>2&&c.legs===2?[[h,a],[a,h]]:[[h,a]]).map(([H,A])=>c.games.find(g=>g.r===r&&g.h===H&&g.a===A)||{h:H,a:A,x:null,y:null,p:null,r});
-      games.push(...tie);next.push(won(tie));
+function fixtures(n, twice) {
+  const a = [...Array(n).keys()];
+  if (n % 2) a.push(-1);
+  const m = a.length,
+    out = [];
+  for (let r = 0; r < m - 1; r++) {
+    for (let i = 0; i < m / 2; i++) {
+      const h = a[i],
+        v = a[m - 1 - i];
+      if (h >= 0 && v >= 0) out.push({ h, a: v, x: null, y: null });
     }
-    if(next.includes(null))break;
-    round=next;
+    a.splice(1, 0, a.pop());
+  }
+  return twice
+    ? out.concat(out.map((g) => ({ h: g.a, a: g.h, x: null, y: null })))
+    : out;
+}
+function table(c = S) {
+  const t = c.teams.map((n) => ({
+    n,
+    p: 0,
+    w: 0,
+    d: 0,
+    l: 0,
+    f: 0,
+    g: 0,
+    pts: 0,
+    form: [],
+  }));
+  const add = (r, f, g) => {
+    r.form.push(f > g ? "W" : f < g ? "L" : "D");
+    r.p++;
+    r.f += f;
+    r.g += g;
+    if (f > g) {
+      r.w++;
+      r.pts += 3;
+    } else if (f < g) r.l++;
+    else {
+      r.d++;
+      r.pts++;
+    }
+  };
+  [...c.games]
+    .sort((a, b) => (a.at || 0) - (b.at || 0))
+    .forEach((g) => {
+      if (!open(g)) {
+        add(t[g.h], g.x, g.y);
+        add(t[g.a], g.y, g.x);
+      }
+    });
+  return t.sort(
+    (a, b) => b.pts - a.pts || b.f - b.g - (a.f - a.g) || b.f - a.f,
+  );
+}
+const tieOf = (c, m) =>
+  c.games.filter(
+    (g) =>
+      g.r === m.r &&
+      ((g.h === m.h && g.a === m.a) || (g.h === m.a && g.a === m.h)),
+  );
+function agg(tie) {
+  let f = 0,
+    v = 0;
+  tie.forEach((m) => {
+    const s = m.h === tie[0].h;
+    f += s ? m.x : m.y;
+    v += s ? m.y : m.x;
+  });
+  return [f, v];
+}
+function won(tie) {
+  if (tie.some(open)) return null;
+  const [f, v] = agg(tie),
+    { h, a } = tie[0];
+  return f > v ? h : v > f ? a : (tie.find((m) => m.p != null)?.p ?? null);
+}
+function bracket(c) {
+  let round = c.draw;
+  const games = [];
+  for (let r = 0; round.length > 1; r++) {
+    const next = [];
+    for (let i = 0; i < round.length; i += 2) {
+      const h = round[i],
+        a = round[i + 1];
+      if (a < 0) {
+        next.push(h);
+        continue;
+      }
+      const tie = (
+        round.length > 2 && c.legs === 2
+          ? [
+              [h, a],
+              [a, h],
+            ]
+          : [[h, a]]
+      ).map(
+        ([H, A]) =>
+          c.games.find((g) => g.r === r && g.h === H && g.a === A) || {
+            h: H,
+            a: A,
+            x: null,
+            y: null,
+            p: null,
+            r,
+          },
+      );
+      games.push(...tie);
+      next.push(won(tie));
+    }
+    if (next.includes(null)) break;
+    round = next;
   }
   return games;
 }
-const champ=c=>{const f=c.games.filter(g=>g.r===Math.log2(c.draw.length)-1);return f.length?won(f):null};
-const roundName=(c,r)=>{const n=c.draw.length>>r;return n===2?T('Final','Döntő'):n===4?T('Semi-final','Elődöntő'):n===8?T('Quarter-final','Negyeddöntő'):T('Round of '+n,'Nyolcaddöntő')};
-const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function drawUp(n){
-  const ids=shuffle([...Array(n).keys()]),pairs=[];
-  let size=2;while(size<n)size*=2;
-  for(let b=size-n;b>0;b--)pairs.push([ids.pop(),-1]);
-  while(ids.length)pairs.push([ids.pop(),ids.pop()]);
+const champ = (c) => {
+  const f = c.games.filter((g) => g.r === Math.log2(c.draw.length) - 1);
+  return f.length ? won(f) : null;
+};
+const roundName = (c, r) => {
+  const n = c.draw.length >> r;
+  return n === 2
+    ? T("Final", "Döntő")
+    : n === 4
+      ? T("Semi-final", "Elődöntő")
+      : n === 8
+        ? T("Quarter-final", "Negyeddöntő")
+        : T("Round of " + n, "Nyolcaddöntő");
+};
+const shuffle = (a) => {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+function drawUp(n) {
+  const ids = shuffle([...Array(n).keys()]),
+    pairs = [];
+  let size = 2;
+  while (size < n) size *= 2;
+  for (let b = size - n; b > 0; b--) pairs.push([ids.pop(), -1]);
+  while (ids.length) pairs.push([ids.pop(), ids.pop()]);
   return shuffle(pairs).flat();
 }
-const current=()=>{
-  if(sel!=null&&S.games[sel])return sel;
-  const i=S.games.findIndex(open);
-  return i<0&&S.ko?S.games.findIndex(m=>won(tieOf(S,m))===null):i;
+const current = () => {
+  if (sel != null && S.games[sel]) return sel;
+  const i = S.games.findIndex(open);
+  return i < 0 && S.ko
+    ? S.games.findIndex((m) => won(tieOf(S, m)) === null)
+    : i;
 };
-const level=(m,d)=>{
-  if(!S.ko)return false;
-  const tie=tieOf(S,m).map(g=>g===m?{...g,x:d.x,y:d.y}:g);
-  if(tie.some(open))return false;
-  const [f,v]=agg(tie);return f===v;
+const level = (m, d) => {
+  if (!S.ko) return false;
+  const tie = tieOf(S, m).map((g) => (g === m ? { ...g, x: d.x, y: d.y } : g));
+  if (tie.some(open)) return false;
+  const [f, v] = agg(tie);
+  return f === v;
 };
-const steps=k=>`<button data-k="${k}" data-d="-1" aria-label="${T('Remove goal','Gól levonása')}">−</button><button data-k="${k}" data-d="1" aria-label="${T('Add goal','Gól hozzáadása')}">+</button>`;
+const steps = (k) =>
+  `<button data-k="${k}" data-d="-1" aria-label="${T("Remove goal", "Gól levonása")}">−</button><button data-k="${k}" data-d="1" aria-label="${T("Add goal", "Gól hozzáadása")}">+</button>`;
 
-function render(){
-  const on=S.teams.length>0,past=S.past||[];
-  const inPlay=view==='play';
-  $('home').hidden=!ready||view!=='home';$('back').hidden=view==='home';
-  $('goplay').textContent=on?T('Continue tournament','Bajnokság folytatása'):T('Play','Játék');
-  $('setup').hidden=!ready||!inPlay||on;$('cup').hidden=!ready||!inPlay||!on;
-  $('history').hidden=!ready||view!=='past';
-  const wins=new Map();
-  past.forEach(c=>winners(c).forEach(w=>w.split(' & ').forEach(p=>wins.set(p,(wins.get(p)||0)+1))));
-  $('history').innerHTML=(wins.size?'<h2>'+T('Trophies','Trófeák')+'</h2><table><tbody>'+[...wins].sort((a,b)=>b[1]-a[1]).map(([p,n])=>`<tr><td>🏆 ${n}</td><td>${esc(p)}</td></tr>`).join('')+'</tbody></table>':'')+'<h2>'+T('Past tournaments','Korábbi bajnokságok')+'</h2>'+past.map((c,j)=>{const w=winners(c);return `<button class="wide" data-old="${j}"><b>${esc(fmt(c.date))}: ${w.length?'🏆 '+esc(w.join(', ')):T('not finished','befejezetlen')}</b><br>${esc(c.teams.join(', '))}</button>`}).join('')+'<button class="wide" id="wipe">'+T('Erase all records','Minden korábbi eredmény törlése')+'</button>';
-  $('stats').hidden=!ready||view!=='stats';
-  if(!past.length)$('history').innerHTML='<h2>'+T('Past tournaments','Korábbi bajnokságok')+'</h2><p class="msg">'+T('No past tournaments yet.','Még nincs korábbi bajnokság.')+'</p>';
-  const rn=runs(),[ha,hd,hb]=h2h(h2a,h2b),opts=v=>CORE.map(n=>`<option${n===v?' selected':''}>${n}</option>`).join('');
-  $('stats').innerHTML=`<h2>${T('Win record','Győzelmi arány')}</h2><table><thead><tr><th>#</th><th>${T('Player','Játékos')}</th><th>${T('Played','Meccs')}</th><th>${T('Won','Győzelem')}</th><th>${T('Win %','Győzelmi %')}</th><th title="${T('Current win streak','Aktuális győzelmi sorozat')}">${T('Streak','Sorozat')}</th><th title="${T('Best win streak','Legjobb győzelmi sorozat')}">${T('Best','Rekord')}</th></tr></thead><tbody>`+stats().map((r,j)=>`<tr><td>${j+1}</td><td>${r.n}</td><td>${r.p}</td><td>${r.w}</td><td>${r.p?Math.round(100*r.w/r.p)+'%':'–'}</td><td>${rn.get(r.n).cur}</td><td>${rn.get(r.n).best}</td></tr>`).join('')+`</tbody></table><h2>${T('Head-to-head','Egymás ellen')}</h2><div class="row"><select data-h="a">${opts(h2a)}</select><select data-h="b">${opts(h2b)}</select></div><p class="h2h">${h2a===h2b?T('Pick two different players.','Válassz két különböző játékost.'):`<b>${h2a} ${ha}</b> · ${hd} ${T('draws','döntetlen')} · <b>${hb} ${h2b}</b>`}</p>`;
-  $('stats').innerHTML+=rivalHtml();
-  $('mh').hidden=!ready||view!=='stats';
-  $('mhlist').innerHTML=chrono().reverse().slice(0,40).map(({c,g})=>`<div class="mhitem"><span class="msg">${esc(fmt(c.date))}</span> ${esc(c.teams[g.h])} <b>${g.x} : ${g.y}</b> ${esc(c.teams[g.a])}${g.x===g.y&&g.p!=null?' ('+esc(c.teams[g.p])+T(' won pens',' tizenegyesekkel')+')':''}</div>`).join('')||`<p class="msg">${T('No matches yet.','Még nincs meccs.')}</p>`;
-  $('undo').hidden=!S.games.some(g=>!open(g));
-  if(!on)return;
-  $('clublist').innerHTML=S.teams.map((n,j)=>`<label><b>${esc(n)}</b><select data-c="${j}"><option value="">${T('Pick a club','Válassz klubot')}</option>${clubOptions}</select></label>`).join('');
-  $('clublist').querySelectorAll('select').forEach((s,j)=>s.value=S.clubs?.[j]||'');
-  const ko=!!S.ko;if(ko)tab='play';
-  document.querySelector('nav').hidden=ko;$('more').hidden=ko;
-  $('play').hidden=tab!=='play';$('table').hidden=tab!=='table';
-  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
-  const t=table(),played=t.some(r=>r.p),i=current(),g=S.games[i];
-  const same=(a,b)=>a.pts===b.pts&&a.f-a.g===b.f-b.g&&a.f===b.f;
-  if(g){
-    if(!draft||draft.i!==i)draft={i,x:g.x??0,y:g.y??0,p:g.p??null};
-    let title=T(`Match ${i+1} of ${S.games.length}`,`${i+1}. meccs / ${S.games.length}`),extra='';
-    if(ko){
-      const tie=tieOf(S,g),two=tie.length>1;
-      title=roundName(S,g.r)+(two?T(', leg '+(tie.indexOf(g)+1),', '+(tie.indexOf(g)+1)+'. mérkőzés'):'');
-      if(two){
-        const [f,v]=agg(tie.map(m=>m===g?{...g,x:draft.x,y:draft.y}:{...m,x:m.x??0,y:m.y??0})),first=tie[0].h===g.h;
-        extra=`<p>${T('Aggregate','Összesítésben')} ${first?f:v} : ${first?v:f}</p>`;
+function render() {
+  const on = S.teams.length > 0,
+    past = S.past || [];
+  const inPlay = view === "play";
+  $("home").hidden = view !== "home";
+  $("back").hidden = view === "home";
+  $("goplay").textContent = on
+    ? T("Continue tournament", "Bajnokság folytatása")
+    : T("Play", "Játék");
+  $("setup").hidden = !inPlay || on;
+  $("cup").hidden = !inPlay || !on;
+  $("history").hidden = view !== "past";
+  const wins = new Map();
+  past.forEach((c) =>
+    winners(c).forEach((w) =>
+      w.split(" & ").forEach((p) => wins.set(p, (wins.get(p) || 0) + 1)),
+    ),
+  );
+  $("history").innerHTML = !past.length
+    ? "<h2>" +
+      T("Past tournaments", "Korábbi bajnokságok") +
+      '</h2><p class="msg">' +
+      T("No past tournaments yet.", "Még nincs korábbi bajnokság.") +
+      "</p>"
+    : (wins.size
+        ? "<h2>" +
+          T("Trophies", "Trófeák") +
+          "</h2><table><tbody>" +
+          [...wins]
+            .sort((a, b) => b[1] - a[1])
+            .map(([p, n]) => `<tr><td>🏆 ${n}</td><td>${esc(p)}</td></tr>`)
+            .join("") +
+          "</tbody></table>"
+        : "") +
+      "<h2>" +
+      T("Past tournaments", "Korábbi bajnokságok") +
+      "</h2>" +
+      past
+        .map((c, j) => {
+          const w = winners(c);
+          return `<button class="wide" data-old="${j}"><b>${esc(fmt(c.date))}: ${w.length ? "🏆 " + esc(w.join(", ")) : T("not finished", "befejezetlen")}</b><br>${esc(c.teams.join(", "))}</button>`;
+        })
+        .join("") +
+      '<button class="wide" id="wipe">' +
+      T("Erase all records", "Minden korábbi eredmény törlése") +
+      "</button>";
+  $("stats").hidden = view !== "stats";
+  const [ha, hd, hb] = h2h(h2a, h2b),
+    opts = (v) =>
+      CORE.map(
+        (n) => `<option${n === v ? " selected" : ""}>${n}</option>`,
+      ).join("");
+  $("stats").innerHTML =
+    `<h2>${T("Win record", "Győzelmi arány")}</h2><table><thead><tr><th>#</th><th>${T("Player", "Játékos")}</th><th>${T("Played", "Meccs")}</th><th>${T("Won", "Győzelem")}</th><th>${T("Win %", "Győzelmi %")}</th><th title="${T("Current win streak", "Aktuális győzelmi sorozat")}">${T("Streak", "Sorozat")}</th><th title="${T("Best win streak", "Legjobb győzelmi sorozat")}">${T("Best", "Rekord")}</th></tr></thead><tbody>` +
+    record()
+      .map(
+        (r, j) =>
+          `<tr><td>${j + 1}</td><td>${r.n}</td><td>${r.p}</td><td>${r.w}</td><td>${r.p ? Math.round((100 * r.w) / r.p) + "%" : "–"}</td><td>${r.cur}</td><td>${r.best}</td></tr>`,
+      )
+      .join("") +
+    `</tbody></table><h2>${T("Head-to-head", "Egymás ellen")}</h2><div class="row"><select data-h="a">${opts(h2a)}</select><select data-h="b">${opts(h2b)}</select></div><p class="h2h">${h2a === h2b ? T("Pick two different players.", "Válassz két különböző játékost.") : `<b>${h2a} ${ha}</b> · ${hd} ${T("draws", "döntetlen")} · <b>${hb} ${h2b}</b>`}</p>` +
+    rivalHtml();
+  $("mh").hidden = view !== "stats";
+  $("mhlist").innerHTML =
+    chrono()
+      .reverse()
+      .slice(0, 40)
+      .map(
+        ({ c, g }) =>
+          `<div class="mhitem"><span class="msg">${esc(fmt(c.date))}</span> ${esc(c.teams[g.h])} <b>${g.x} : ${g.y}</b> ${esc(c.teams[g.a])}${g.x === g.y && g.p != null ? " (" + esc(c.teams[g.p]) + T(" won pens", " tizenegyesekkel") + ")" : ""}</div>`,
+      )
+      .join("") ||
+    `<p class="msg">${T("No matches yet.", "Még nincs meccs.")}</p>`;
+  $("undo").hidden = !S.games.some((g) => !open(g));
+  if (!on) return;
+  $("clublist").innerHTML = S.teams
+    .map(
+      (n, j) =>
+        `<label><b>${esc(n)}</b><select data-c="${j}"><option value="">${T("Pick a club", "Válassz klubot")}</option>${clubOptions}</select></label>`,
+    )
+    .join("");
+  $("clublist")
+    .querySelectorAll("select")
+    .forEach((s, j) => (s.value = S.clubs?.[j] || ""));
+  const ko = !!S.ko;
+  if (ko) tab = "play";
+  document.querySelector("nav").hidden = ko;
+  $("more").hidden = ko;
+  $("play").hidden = tab !== "play";
+  $("table").hidden = tab !== "table";
+  document
+    .querySelectorAll("[data-tab]")
+    .forEach((b) => b.setAttribute("aria-pressed", b.dataset.tab === tab));
+  const t = table(),
+    played = t.some((r) => r.p),
+    i = current(),
+    g = S.games[i];
+  if (g) {
+    if (!draft || draft.i !== i)
+      draft = { i, x: g.x ?? 0, y: g.y ?? 0, p: g.p ?? null };
+    let title = T(
+        `Match ${i + 1} of ${S.games.length}`,
+        `${i + 1}. meccs / ${S.games.length}`,
+      ),
+      extra = "";
+    if (ko) {
+      const tie = tieOf(S, g),
+        two = tie.length > 1;
+      title =
+        roundName(S, g.r) +
+        (two
+          ? T(
+              ", leg " + (tie.indexOf(g) + 1),
+              ", " + (tie.indexOf(g) + 1) + ". mérkőzés",
+            )
+          : "");
+      if (two) {
+        const [f, v] = agg(
+            tie.map((m) =>
+              m === g
+                ? { ...g, x: draft.x, y: draft.y }
+                : { ...m, x: m.x ?? 0, y: m.y ?? 0 },
+            ),
+          ),
+          first = tie[0].h === g.h;
+        extra = `<p>${T("Aggregate", "Összesítésben")} ${first ? f : v} : ${first ? v : f}</p>`;
       }
-      if(level(g,draft))extra+='<p>'+T('Level! Who won on penalties?','Döntetlen! Ki nyerte a tizenegyespárbajt?')+'</p><div class="sides">'+[g.h,g.a].map(n=>`<button class="pen" data-p="${n}" aria-pressed="${draft.p===n}">${esc(S.teams[n])}</button>`).join('')+'</div>';
+      if (level(g, draft))
+        extra +=
+          "<p>" +
+          T(
+            "Level! Who won on penalties?",
+            "Döntetlen! Ki nyerte a tizenegyespárbajt?",
+          ) +
+          '</p><div class="sides">' +
+          [g.h, g.a]
+            .map(
+              (n) =>
+                `<button class="pen" data-p="${n}" aria-pressed="${draft.p === n}">${esc(S.teams[n])}</button>`,
+            )
+            .join("") +
+          "</div>";
     }
-    $('board').innerHTML=`<div>${title}</div><div class="bar"><div class="t1">${esc(S.teams[g.h])}${club(S.teams[g.h])}</div><div class="sa">${draft.x}</div><div class="sb">${draft.y}</div><div class="t2">${esc(S.teams[g.a])}${club(S.teams[g.a])}</div></div><div class="ctl">${steps('x')}${steps('y')}</div>${extra}<button id="full">${open(g)?T('Full time','Lefújás'):T('Save new score','Eredmény mentése')}</button>`;
-  }else{
-    const w=winners(S);
-    $('board').innerHTML=`<h2>${w.length>1?T('It’s a tie at the top!','Holtverseny az élen!'):'🏆 '+esc(w[0])+T(' wins the cup!',' nyerte a kupát!')}</h2>${awardsHtml(S)}<p>${T('Tap a match below to fix a score.','Javításhoz koppints egy meccsre.')}</p>`;
+    $("board").innerHTML =
+      `<div>${title}</div><div class="bar"><div class="t1">${esc(S.teams[g.h])}${club(S.teams[g.h])}</div><div class="sa">${draft.x}</div><div class="sb">${draft.y}</div><div class="t2">${esc(S.teams[g.a])}${club(S.teams[g.a])}</div></div><div class="ctl">${steps("x")}${steps("y")}</div>${extra}<button id="full">${open(g) ? T("Full time", "Lefújás") : T("Save new score", "Eredmény mentése")}</button>`;
+  } else {
+    const w = winners(S);
+    $("board").innerHTML =
+      `<h2>${w.length > 1 ? T("It’s a tie at the top!", "Holtverseny az élen!") : "🏆 " + esc(w[0]) + T(" wins the cup!", " nyerte a kupát!")}</h2>${awardsHtml(S)}<p>${T("Tap a match below to fix a score.", "Javításhoz koppints egy meccsre.")}</p>`;
   }
-  const nm=(m,n)=>esc(S.teams[n])+(ko&&m.p===n?T(' (won pens)',' (tizenegyesekkel)'):'')+club(S.teams[n]);
-  const byes=ko?S.draw.filter((n,j)=>j%2===0&&S.draw[j+1]<0):[];
-  $('games').innerHTML=(byes.length?`<li class="msg">${T('Straight through','Erőnyerő')}: ${byes.map(n=>esc(S.teams[n])).join(', ')}</li>`:'')+S.games.map((m,j)=>(ko&&m.r!==S.games[j-1]?.r?`<li><h2>${roundName(S,m.r)}</h2></li>`:'')+`<li><button data-i="${j}"><span>${nm(m,m.h)}</span><b>${open(m)?'vs':m.x+' : '+m.y}</b><span>${nm(m,m.a)}</span></button></li>`).join('');
-  $('rows').innerHTML=t.map((r,j)=>`<tr class="${!played?'':j===0?'first':j===t.length-1&&j>1?'last':''}"><td>${j+1}</td><td><div class="who"><div>${esc(r.n)}${club(r.n)}<div class="form">${r.form.slice(-5).map(x=>`<i class="${x}">${T(x,x==='W'?'Gy':x==='L'?'V':'D')}</i>`).join('')}</div></div></div></td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.f}</td><td>${r.g}</td><td>${r.f-r.g}</td><td>${r.pts}</td></tr>`).join('');
+  const nm = (m, n) =>
+    esc(S.teams[n]) +
+    (ko && m.p === n ? T(" (won pens)", " (tizenegyesekkel)") : "") +
+    club(S.teams[n]);
+  const byes = ko
+    ? S.draw.filter((n, j) => j % 2 === 0 && S.draw[j + 1] < 0)
+    : [];
+  $("games").innerHTML =
+    (byes.length
+      ? `<li class="msg">${T("Straight through", "Erőnyerő")}: ${byes.map((n) => esc(S.teams[n])).join(", ")}</li>`
+      : "") +
+    S.games
+      .map(
+        (m, j) =>
+          (ko && m.r !== S.games[j - 1]?.r
+            ? `<li><h2>${roundName(S, m.r)}</h2></li>`
+            : "") +
+          `<li><button data-i="${j}"><span>${nm(m, m.h)}</span><b>${open(m) ? "vs" : m.x + " : " + m.y}</b><span>${nm(m, m.a)}</span></button></li>`,
+      )
+      .join("");
+  $("rows").innerHTML = t
+    .map(
+      (r, j) =>
+        `<tr class="${!played ? "" : j === 0 ? "first" : j === t.length - 1 && j > 1 ? "last" : ""}"><td>${j + 1}</td><td><div class="who"><div>${esc(r.n)}${club(r.n)}<div class="form">${r.form
+          .slice(-5)
+          .map(
+            (x) =>
+              `<i class="${x}">${T(x, x === "W" ? "Gy" : x === "L" ? "V" : "D")}</i>`,
+          )
+          .join(
+            "",
+          )}</div></div></div></td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.f}</td><td>${r.g}</td><td>${r.f - r.g}</td><td>${r.pts}</td></tr>`,
+    )
+    .join("");
 }
-const today=()=>Date.now();
-const fmt=d=>typeof d==='number'?new Date(d).toLocaleDateString(T('en-GB','hu-HU'),{day:'numeric',month:'short'}):d;
-function winners(c){
-  if(c.ko){const n=champ(c);return n==null?[]:[c.teams[n]]}
-  if(c.games.some(open))return[];
-  const t=table(c),a=t[0];
-  return t.filter(r=>r.pts===a.pts&&r.f-r.g===a.f-a.g&&r.f===a.f).map(r=>r.n);
+const fmt = (d) =>
+  typeof d === "number"
+    ? new Date(d).toLocaleDateString(T("en-GB", "hu-HU"), {
+        day: "numeric",
+        month: "short",
+      })
+    : d;
+function winners(c) {
+  if (c.ko) {
+    const n = champ(c);
+    return n == null ? [] : [c.teams[n]];
+  }
+  if (c.games.some(open)) return [];
+  const t = table(c),
+    a = t[0];
+  return t
+    .filter((r) => r.pts === a.pts && r.f - r.g === a.f - a.g && r.f === a.f)
+    .map((r) => r.n);
 }
-function archive(){
-  const list=(S.past||[]).slice();
-  if(S.games.some(g=>!open(g)))list.unshift({teams:S.teams,games:S.games,date:S.date||today(),clubs:S.clubs||[],...(S.ko&&{ko:true,draw:S.draw,legs:S.legs})});
-  return list.slice(0,50);
+function archive() {
+  const list = (S.past || []).slice();
+  if (S.games.some((g) => !open(g)))
+    list.unshift({
+      teams: S.teams,
+      games: S.games,
+      date: S.date || Date.now(),
+      clubs: S.clubs || [],
+      ...(S.ko && { ko: true, draw: S.draw, legs: S.legs }),
+    });
+  return list.slice(0, 50);
 }
-function confetti(){
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  const colors=['#ffd23f','#2257d0','#ff5d73','#2ec98a','#a46bff'];
-  for(let i=0;i<140;i++){
-    const c=document.createElement('i');c.className='confetti';
-    c.style.cssText=`left:${Math.random()*100}vw;background:${colors[i%5]};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()}s;--drift:${Math.random()*160-80}px`;
-    c.onanimationend=()=>c.remove();document.body.append(c);
+function confetti() {
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const colors = ["#ffd23f", "#2257d0", "#ff5d73", "#2ec98a", "#a46bff"];
+  for (let i = 0; i < 140; i++) {
+    const c = document.createElement("i");
+    c.className = "confetti";
+    c.style.cssText = `left:${Math.random() * 100}vw;background:${colors[i % 5]};animation-duration:${2 + Math.random() * 2}s;animation-delay:${Math.random()}s;--drift:${Math.random() * 160 - 80}px`;
+    c.onanimationend = () => c.remove();
+    document.body.append(c);
   }
 }
 let ac;
-function cheer(){
-  try{
-    const sr=ac.sampleRate,t=ac.currentTime+.6,len=3.5;
-    const out=ac.createDynamicsCompressor();out.connect(ac.destination);
-    const noise=(sec,shape)=>{const b=ac.createBuffer(1,Math.ceil(sr*sec),sr),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*shape(i/d.length);return b};
-    const filter=(type,hz,q,to)=>{const f=ac.createBiquadFilter();f.type=type;f.frequency.value=hz;f.Q.value=q;f.connect(to);return f};
-    const gain=(start,points,to)=>{const v=ac.createGain();v.gain.setValueAtTime(0,start);points.forEach(([s,g])=>v.gain.linearRampToValueAtTime(g,start+s));v.connect(to);return v};
+function cheer() {
+  try {
+    const sr = ac.sampleRate,
+      t = ac.currentTime + 0.6,
+      len = 3.5;
+    const out = ac.createDynamicsCompressor();
+    out.connect(ac.destination);
+    const noise = (sec, shape) => {
+      const b = ac.createBuffer(1, Math.ceil(sr * sec), sr),
+        d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++)
+        d[i] = (Math.random() * 2 - 1) * shape(i / d.length);
+      return b;
+    };
+    const filter = (type, hz, q, to) => {
+      const f = ac.createBiquadFilter();
+      f.type = type;
+      f.frequency.value = hz;
+      f.Q.value = q;
+      f.connect(to);
+      return f;
+    };
+    const gain = (start, points, to) => {
+      const v = ac.createGain();
+      v.gain.setValueAtTime(0, start);
+      points.forEach(([s, g]) => v.gain.linearRampToValueAtTime(g, start + s));
+      v.connect(to);
+      return v;
+    };
     // roar
-    const roar=ac.createBufferSource();roar.buffer=noise(len,()=>1);
-    roar.connect(filter('bandpass',900,.6,gain(t,[[.5,.25],[1.2,.17],[1.8,.23],[len,0]],out)));
+    const roar = ac.createBufferSource();
+    roar.buffer = noise(len, () => 1);
+    roar.connect(
+      filter(
+        "bandpass",
+        900,
+        0.6,
+        gain(
+          t,
+          [
+            [0.5, 0.25],
+            [1.2, 0.17],
+            [1.8, 0.23],
+            [len, 0],
+          ],
+          out,
+        ),
+      ),
+    );
     roar.start(t);
     // voices
-    const bus=gain(t,[[.3,1],[2,.8],[len,0]],out),a=filter('bandpass',800,3,bus),b=filter('bandpass',1300,4,bus);
-    for(let i=0;i<40;i++){
-      const o=ac.createOscillator(),lfo=ac.createOscillator(),depth=ac.createGain();
-      const s=t+Math.random()*.9,d=1+Math.random()*1.6,hz=180+Math.random()*340;
-      o.type='sawtooth';o.frequency.setValueAtTime(hz,s);o.frequency.linearRampToValueAtTime(hz*1.3,s+.35);o.frequency.linearRampToValueAtTime(hz,s+d);
-      lfo.frequency.value=4+Math.random()*3;depth.gain.value=hz*.03;lfo.connect(depth);depth.connect(o.frequency);
-      const v=gain(s,[[.15,.06],[d,0]],a);v.connect(b);o.connect(v);
-      o.start(s);lfo.start(s);o.stop(s+d);lfo.stop(s+d);
+    const bus = gain(
+        t,
+        [
+          [0.3, 1],
+          [2, 0.8],
+          [len, 0],
+        ],
+        out,
+      ),
+      a = filter("bandpass", 800, 3, bus),
+      b = filter("bandpass", 1300, 4, bus);
+    for (let i = 0; i < 40; i++) {
+      const o = ac.createOscillator(),
+        lfo = ac.createOscillator(),
+        depth = ac.createGain();
+      const s = t + Math.random() * 0.9,
+        d = 1 + Math.random() * 1.6,
+        hz = 180 + Math.random() * 340;
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(hz, s);
+      o.frequency.linearRampToValueAtTime(hz * 1.3, s + 0.35);
+      o.frequency.linearRampToValueAtTime(hz, s + d);
+      lfo.frequency.value = 4 + Math.random() * 3;
+      depth.gain.value = hz * 0.03;
+      lfo.connect(depth);
+      depth.connect(o.frequency);
+      const v = gain(
+        s,
+        [
+          [0.15, 0.06],
+          [d, 0],
+        ],
+        a,
+      );
+      v.connect(b);
+      o.connect(v);
+      o.start(s);
+      lfo.start(s);
+      o.stop(s + d);
+      lfo.stop(s + d);
     }
     // clapping
-    const clap=noise(.03,x=>(1-x)**4),hands=filter('bandpass',2000,.8,gain(t,[[.6,.6],[2.5,.45],[len,0]],out));
-    for(let i=0;i<220;i++){const c=ac.createBufferSource();c.buffer=clap;c.playbackRate.value=.7+Math.random()*.6;c.connect(hands);c.start(t+.2+Math.random()*(len-.4))}
-    // fan whistles
-    for(let i=0;i<3;i++){
-      const o=ac.createOscillator(),s=t+.3+Math.random()*1.8;
-      o.frequency.setValueAtTime(1800,s);o.frequency.linearRampToValueAtTime(2600,s+.25);o.frequency.linearRampToValueAtTime(2000,s+.5);
-      o.connect(gain(s,[[.1,.03],[.5,0]],out));o.start(s);o.stop(s+.5);
+    const clap = noise(0.03, (x) => (1 - x) ** 4),
+      hands = filter(
+        "bandpass",
+        2000,
+        0.8,
+        gain(
+          t,
+          [
+            [0.6, 0.6],
+            [2.5, 0.45],
+            [len, 0],
+          ],
+          out,
+        ),
+      );
+    for (let i = 0; i < 220; i++) {
+      const c = ac.createBufferSource();
+      c.buffer = clap;
+      c.playbackRate.value = 0.7 + Math.random() * 0.6;
+      c.connect(hands);
+      c.start(t + 0.2 + Math.random() * (len - 0.4));
     }
-  }catch(e){}
+    // fan whistles
+    for (let i = 0; i < 3; i++) {
+      const o = ac.createOscillator(),
+        s = t + 0.3 + Math.random() * 1.8;
+      o.frequency.setValueAtTime(1800, s);
+      o.frequency.linearRampToValueAtTime(2600, s + 0.25);
+      o.frequency.linearRampToValueAtTime(2000, s + 0.5);
+      o.connect(
+        gain(
+          s,
+          [
+            [0.1, 0.03],
+            [0.5, 0],
+          ],
+          out,
+        ),
+      );
+      o.start(s);
+      o.stop(s + 0.5);
+    }
+  } catch (e) {}
 }
-function beep(freq,dur=.07,delay=0){
-  try{
-    ac=ac||new(window.AudioContext||window.webkitAudioContext)();
-    if(ac.state!=='running')ac.resume();
-    const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+delay;
-    o.type='triangle';o.frequency.value=freq;
-    v.gain.setValueAtTime(.25,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);
-    o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+dur);
-  }catch(e){}
+function beep(freq, dur = 0.07, delay = 0) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state !== "running") ac.resume();
+    const o = ac.createOscillator(),
+      v = ac.createGain(),
+      t = ac.currentTime + delay;
+    o.type = "triangle";
+    o.frequency.value = freq;
+    v.gain.setValueAtTime(0.25, t);
+    v.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(v);
+    v.connect(ac.destination);
+    o.start(t);
+    o.stop(t + dur);
+  } catch (e) {}
 }
-document.addEventListener('click',e=>{
-  const b=e.target.closest('button,input');if(!b)return;
-  if(b.dataset.d==='1'){beep(660);beep(990,.1,.07)}
-  else if(b.dataset.d==='-1')beep(300,.12);
-  else if(b.id==='full'){beep(2300,.18);beep(2300,.45,.22)}
-  else beep(520,.05);
-},true);
-const CLUBS={
-'Premier League':'Arsenal,Aston Villa,Bournemouth,Brentford,Brighton,Chelsea,Coventry City,Crystal Palace,Everton,Fulham,Hull City,Ipswich Town,Leeds United,Liverpool,Manchester City,Manchester United,Newcastle United,Nottingham Forest,Sunderland,Tottenham Hotspur',
-'La Liga':'Alavés,Athletic Bilbao,Atlético Madrid,Barcelona,Celta Vigo,Deportivo La Coruña,Elche,Espanyol,Getafe,Levante,Málaga,Osasuna,Racing Santander,Rayo Vallecano,Real Betis,Real Madrid,Real Sociedad,Sevilla,Valencia,Villarreal',
-'Serie A':'Atalanta,Bologna,Cagliari,Como,Fiorentina,Frosinone,Genoa,Inter,Juventus,Lazio,Lecce,Milan,Monza,Napoli,Parma,Roma,Sassuolo,Torino,Udinese,Venezia',
-'Bundesliga':'Augsburg,Bayer Leverkusen,Bayern München,Borussia Dortmund,Borussia Mönchengladbach,Eintracht Frankfurt,Elversberg,Freiburg,Hamburg,Hoffenheim,Köln,Mainz,Paderborn,RB Leipzig,Schalke 04,Stuttgart,Union Berlin,Werder Bremen',
-'Ligue 1':'Angers,Auxerre,Brest,Le Havre,Le Mans,Lens,Lille,Lorient,Lyon,Marseille,Monaco,Nice,Paris FC,Paris Saint-Germain,Rennes,Strasbourg,Toulouse,Troyes'};
-const clubOptions=Object.entries(CLUBS).map(([l,c])=>`<optgroup label="${l}">${c.split(',').map(n=>`<option>${n}</option>`).join('')}</optgroup>`).join('');
-const club=name=>{const c=S.clubs?.[S.teams.indexOf(name)];return c?`<small class="club">${esc(c)}</small>`:''};
-const CORE=['Isti','Levi','Szabi','Sanyi','Ács','Robi','Romeó'];
-function stats(){
-  const r=new Map(CORE.map(n=>[n,{n,p:0,w:0}]));
-  [...(S.past||[]),S].forEach(c=>c.games.forEach(g=>{
-    if(open(g))return;
-    const v=g.x>g.y?g.h:g.y>g.x?g.a:g.p;
-    [g.h,g.a].forEach(t=>c.teams[t].split(' & ').forEach(n=>{const s=r.get(n);if(s){s.p++;if(t===v)s.w++}}));
-  }));
-  return [...r.values()].sort((a,b)=>(b.p?b.w/b.p:-1)-(a.p?a.w/a.p:-1)||b.p-a.p);
+document.addEventListener(
+  "click",
+  (e) => {
+    const b = e.target.closest("button,input");
+    if (!b) return;
+    if (b.dataset.d === "1") {
+      beep(660);
+      beep(990, 0.1, 0.07);
+    } else if (b.dataset.d === "-1") beep(300, 0.12);
+    else if (b.id === "full") {
+      beep(2300, 0.18);
+      beep(2300, 0.45, 0.22);
+    } else beep(520, 0.05);
+  },
+  true,
+);
+const CLUBS = {
+  "Premier League":
+    "Arsenal,Aston Villa,Bournemouth,Brentford,Brighton,Chelsea,Coventry City,Crystal Palace,Everton,Fulham,Hull City,Ipswich Town,Leeds United,Liverpool,Manchester City,Manchester United,Newcastle United,Nottingham Forest,Sunderland,Tottenham Hotspur",
+  "La Liga":
+    "Alavés,Athletic Bilbao,Atlético Madrid,Barcelona,Celta Vigo,Deportivo La Coruña,Elche,Espanyol,Getafe,Levante,Málaga,Osasuna,Racing Santander,Rayo Vallecano,Real Betis,Real Madrid,Real Sociedad,Sevilla,Valencia,Villarreal",
+  "Serie A":
+    "Atalanta,Bologna,Cagliari,Como,Fiorentina,Frosinone,Genoa,Inter,Juventus,Lazio,Lecce,Milan,Monza,Napoli,Parma,Roma,Sassuolo,Torino,Udinese,Venezia",
+  Bundesliga:
+    "Augsburg,Bayer Leverkusen,Bayern München,Borussia Dortmund,Borussia Mönchengladbach,Eintracht Frankfurt,Elversberg,Freiburg,Hamburg,Hoffenheim,Köln,Mainz,Paderborn,RB Leipzig,Schalke 04,Stuttgart,Union Berlin,Werder Bremen",
+  "Ligue 1":
+    "Angers,Auxerre,Brest,Le Havre,Le Mans,Lens,Lille,Lorient,Lyon,Marseille,Monaco,Nice,Paris FC,Paris Saint-Germain,Rennes,Strasbourg,Toulouse,Troyes",
+};
+const clubOptions = Object.entries(CLUBS)
+  .map(
+    ([l, c]) =>
+      `<optgroup label="${l}">${c
+        .split(",")
+        .map((n) => `<option>${n}</option>`)
+        .join("")}</optgroup>`,
+  )
+  .join("");
+const club = (name) => {
+  const c = S.clubs?.[S.teams.indexOf(name)];
+  return c ? `<small class="club">${esc(c)}</small>` : "";
+};
+const CORE = ["Isti", "Levi", "Szabi", "Sanyi", "Ács", "Robi", "Romeó"];
+$("pool").innerHTML =
+  '<option value=""></option>' +
+  Object.keys(CLUBS)
+    .map((l) => `<option>${l}</option>`)
+    .join("");
+let h2a = CORE[0],
+  h2b = CORE[1];
+function chrono() {
+  return [...(S.past || []).slice().reverse(), S].flatMap((c) =>
+    c.games
+      .map((g, i) => ({ c, g, i }))
+      .filter((o) => !open(o.g))
+      .sort((x, y) => (x.g.at || 0) - (y.g.at || 0) || x.i - y.i),
+  );
 }
-$('pool').innerHTML='<option value=""></option>'+Object.keys(CLUBS).map(l=>`<option>${l}</option>`).join('');
-let h2a=CORE[0],h2b=CORE[1];
-function chrono(){
-  return [...(S.past||[]).slice().reverse(),S].flatMap(c=>c.games.map((g,i)=>({c,g,i})).filter(o=>!open(o.g)).sort((x,y)=>(x.g.at||0)-(y.g.at||0)||x.i-y.i));
-}
-const verdict=g=>g.x>g.y?g.h:g.y>g.x?g.a:g.p;
-function runs(){
-  const seq=new Map(CORE.map(n=>[n,[]]));
-  chrono().forEach(({c,g})=>{const v=verdict(g);[g.h,g.a].forEach(t=>c.teams[t].split(' & ').forEach(n=>seq.get(n)?.push(t===v)))});
-  return new Map([...seq].map(([n,s])=>{let run=0,best=0;s.forEach(w=>{run=w?run+1:0;best=Math.max(best,run)});return[n,{cur:run,best}]}));
-}
-function h2h(a,b){
-  let wa=0,wb=0,d=0;
-  chrono().forEach(({c,g})=>{
-    const H=c.teams[g.h].split(' & '),A=c.teams[g.a].split(' & ');
-    const home=H.includes(a),away=A.includes(a);
-    if(!((home&&A.includes(b))||(away&&H.includes(b))))return;
-    const v=verdict(g);
-    if(v==null)d++;else if((v===g.h)===home)wa++;else wb++;
+const verdict = (g) => (g.x > g.y ? g.h : g.y > g.x ? g.a : g.p);
+function h2h(a, b) {
+  let wa = 0,
+    wb = 0,
+    d = 0;
+  chrono().forEach(({ c, g }) => {
+    const H = c.teams[g.h].split(" & "),
+      A = c.teams[g.a].split(" & ");
+    const home = H.includes(a),
+      away = A.includes(a);
+    if (!((home && A.includes(b)) || (away && H.includes(b)))) return;
+    const v = verdict(g);
+    if (v == null) d++;
+    else if ((v === g.h) === home) wa++;
+    else wb++;
   });
-  return[wa,d,wb];
+  return [wa, d, wb];
 }
-function awardsHtml(c){
-  const t=table(c).filter(r=>r.p);if(!t.length)return'';
-  const top=f=>{const v=Math.max(...t.map(f));return t.filter(r=>f(r)===v)};
-  const names=a=>a.map(r=>esc(r.n)).join(', ');
-  const att=top(r=>r.f/r.p),def=top(r=>-r.g/r.p);
-  const bw=c.games.filter(g=>!open(g)).reduce((m,g)=>Math.abs(g.x-g.y)>(m?Math.abs(m.x-m.y):0)?g:m,null);
-  const L=[`🎯 ${T('Best attack','Legjobb támadás')}: <b>${names(att)}</b> (${att[0].f} ${T('goals','gól')})`,`🧱 ${T('Best defence','Legjobb védekezés')}: <b>${names(def)}</b> (${def[0].g} ${T('conceded','kapott')})`];
-  if(bw)L.push(`💥 ${T('Biggest win','Legnagyobb győzelem')}: <b>${esc(c.teams[bw.h])} ${bw.x} : ${bw.y} ${esc(c.teams[bw.a])}</b>`);
-  if(!c.ko&&t.length>2&&t[0].pts!==t[t.length-1].pts)L.push(`🥄 ${T('Wooden spoon','Fakanál')}: <b>${esc(t[t.length-1].n)}</b>`);
-  return `<div class="awards">${L.map(x=>`<div>${x}</div>`).join('')}</div>`;
-}
-function rivalries(){
-  const pr=new Map();let big=null;
-  chrono().forEach(({c,g})=>{
-    const H=c.teams[g.h].split(' & '),A=c.teams[g.a].split(' & '),v=verdict(g);
-    H.forEach(a=>A.forEach(b=>{
-      if(!CORE.includes(a)||!CORE.includes(b))return;
-      const k=[a,b].sort().join('|'),o=pr.get(k)||{k,n:0,w:{}};
-      o.n++;if(v!=null){const win=v===g.h?a:b;o.w[win]=(o.w[win]||0)+1}
-      pr.set(k,o);
-    }));
-    const m=Math.abs(g.x-g.y);
-    if(m>0&&(!big||m>big.m))big={m,c,g};
+function record() {
+  const r = new Map(CORE.map((n) => [n, { n, p: 0, w: 0, cur: 0, best: 0 }]));
+  chrono().forEach(({ c, g }) => {
+    const v = verdict(g);
+    [g.h, g.a].forEach((t) =>
+      c.teams[t].split(" & ").forEach((n) => {
+        const s = r.get(n);
+        if (!s) return;
+        s.p++;
+        if (t === v) {
+          s.w++;
+          s.cur++;
+          s.best = Math.max(s.best, s.cur);
+        } else s.cur = 0;
+      }),
+    );
   });
-  return{top:[...pr.values()].sort((x,y)=>y.n-x.n)[0],big};
+  return [...r.values()].sort(
+    (a, b) => (b.p ? b.w / b.p : -1) - (a.p ? a.w / a.p : -1) || b.p - a.p,
+  );
 }
-function rivalHtml(){
-  const {top,big}=rivalries();
-  if(!top)return'';
-  const [a,b]=top.k.split('|'),wa=top.w[a]||0,wb=top.w[b]||0;
-  return `<h2>${T('Rivalries','Rivalizálások')}</h2><div class="card2"><p>${T('Most played','Legtöbbször játszott')}<br><b>${a} vs ${b}</b> · ${top.n} ${T('matches','meccs')}<br>${a} ${wa} · ${top.n-wa-wb} ${T('draws','döntetlen')} · ${wb} ${b}</p>${big?`<p>${T('Biggest win ever','Valaha volt legnagyobb győzelem')}<br><b>${esc(big.c.teams[big.g.h])} ${big.g.x} : ${big.g.y} ${esc(big.c.teams[big.g.a])}</b> · ${esc(fmt(big.c.date))}</p>`:''}</div>`;
+function awardsHtml(c) {
+  const t = table(c).filter((r) => r.p);
+  if (!t.length) return "";
+  const top = (f) => {
+    const v = Math.max(...t.map(f));
+    return t.filter((r) => f(r) === v);
+  };
+  const names = (a) => a.map((r) => esc(r.n)).join(", ");
+  const att = top((r) => r.f / r.p),
+    def = top((r) => -r.g / r.p);
+  const bw = c.games
+    .filter((g) => !open(g))
+    .reduce(
+      (m, g) => (Math.abs(g.x - g.y) > (m ? Math.abs(m.x - m.y) : 0) ? g : m),
+      null,
+    );
+  const L = [
+    `🎯 ${T("Best attack", "Legjobb támadás")}: <b>${names(att)}</b> (${att[0].f} ${T("goals", "gól")})`,
+    `🧱 ${T("Best defence", "Legjobb védekezés")}: <b>${names(def)}</b> (${def[0].g} ${T("conceded", "kapott")})`,
+  ];
+  if (bw)
+    L.push(
+      `💥 ${T("Biggest win", "Legnagyobb győzelem")}: <b>${esc(c.teams[bw.h])} ${bw.x} : ${bw.y} ${esc(c.teams[bw.a])}</b>`,
+    );
+  if (!c.ko && t.length > 2 && t[0].pts !== t[t.length - 1].pts)
+    L.push(
+      `🥄 ${T("Wooden spoon", "Fakanál")}: <b>${esc(t[t.length - 1].n)}</b>`,
+    );
+  return `<div class="awards">${L.map((x) => `<div>${x}</div>`).join("")}</div>`;
 }
-function applyLang(){
-  const q=s=>document.querySelector(s);
-  document.documentElement.lang=lang;
-  $('lang').textContent=T('Magyar','English');
-  if(!ready)$('note').textContent=T('Loading…','Betöltés…');
-  $('names').placeholder=T('Guests, one name per line','Vendégek, soronként egy név');
-  $('pool').options[0].textContent=T('All leagues','Minden liga');
-  [[q('#setup h2'),'Who’s playing?','Ki játszik?'],
-   [q('.modes label:first-child b'),'League','Liga'],
-   [q('.modes label:first-child span'),'Everyone plays everyone','Mindenki játszik mindenkivel'],
-   [q('.modes label:last-child b'),'Knockout','Kieséses'],
-   [q('.modes label:last-child span'),'Lose and you’re out','Aki veszít, kiesik'],
-   [$('duo').parentNode,' 2v2 with random partners',' 2v2 sorsolt párokkal'],
-   [$('twice').parentNode,' Play twice (knockout: two legs, one-match final)',' Oda-vissza (kiesésesnél a döntő egy meccs)'],
-   [$('start'),'Start tournament','Bajnokság indítása'],
-   [q('[data-tab=play]'),'Matches','Meccsek'],
-   [q('[data-tab=table]'),'Table','Tabella'],
-   [q('#play>h2'),'All matches','Összes meccs'],
-   [$('more'),'Add another round','Még egy kör'],
-   [$('reset'),'New tournament','Új bajnokság'],
-   [q('#clubs summary'),'Clubs','Klubok'],
-   [$('draw'),'Draw clubs','Klubok sorsolása'],
-   [$('undo'),'Undo last result','Utolsó eredmény visszavonása'],
-   [q('#mh summary'),'Match history','Meccselőzmények'],
-   [q('[data-go=stats]'),'Stats','Statisztikák'],
-   [q('[data-go=past]'),'Previous tournaments','Korábbi bajnokságok'],
-   [q('#home h2'),'Backup','Mentés'],
-   [$('back'),'← Home','← Főmenü'],
-   [$('export'),'Save backup','Biztonsági mentés'],
-   [$('import'),'Restore backup','Mentés visszaállítása'],
-   [$('bhint'),'Restoring replaces what’s on this phone.','A visszaállítás felülírja a telefonon lévő adatokat.']
-  ].forEach(([el,en,hu])=>el.lastChild.textContent=T(en,hu));
-  const heads=T('#|Name|Pl|W|D|L|GF|GA|GD|Pts','#|Játékos|M|Gy|D|V|LG|KG|GK|P').split('|');
-  const tips=T('||Played|Won|Drawn|Lost|Goals for|Goals against|Goal difference|Points','||Meccsek|Győzelem|Döntetlen|Vereség|Lőtt gól|Kapott gól|Gólkülönbség|Pont').split('|');
-  document.querySelectorAll('#league th').forEach((th,i)=>{th.textContent=heads[i];th.title=tips[i]});
+function rivalries() {
+  const pr = new Map();
+  let big = null;
+  chrono().forEach(({ c, g }) => {
+    const H = c.teams[g.h].split(" & "),
+      A = c.teams[g.a].split(" & "),
+      v = verdict(g);
+    H.forEach((a) =>
+      A.forEach((b) => {
+        if (!CORE.includes(a) || !CORE.includes(b)) return;
+        const k = [a, b].sort().join("|"),
+          o = pr.get(k) || { k, n: 0, w: {} };
+        o.n++;
+        if (v != null) {
+          const win = v === g.h ? a : b;
+          o.w[win] = (o.w[win] || 0) + 1;
+        }
+        pr.set(k, o);
+      }),
+    );
+    const m = Math.abs(g.x - g.y);
+    if (m > 0 && (!big || m > big.m)) big = { m, c, g };
+  });
+  return { top: [...pr.values()].sort((x, y) => y.n - x.n)[0], big };
 }
-$('lang').onclick=()=>{lang=T('hu','en');try{localStorage.setItem('lang',lang)}catch(e){}applyLang();render()};
+function rivalHtml() {
+  const { top, big } = rivalries();
+  if (!top) return "";
+  const [a, b] = top.k.split("|"),
+    wa = top.w[a] || 0,
+    wb = top.w[b] || 0;
+  return `<h2>${T("Rivalries", "Rivalizálások")}</h2><div class="card2"><p>${T("Most played", "Legtöbbször játszott")}<br><b>${a} vs ${b}</b> · ${top.n} ${T("matches", "meccs")}<br>${a} ${wa} · ${top.n - wa - wb} ${T("draws", "döntetlen")} · ${wb} ${b}</p>${big ? `<p>${T("Biggest win ever", "Valaha volt legnagyobb győzelem")}<br><b>${esc(big.c.teams[big.g.h])} ${big.g.x} : ${big.g.y} ${esc(big.c.teams[big.g.a])}</b> · ${esc(fmt(big.c.date))}</p>` : ""}</div>`;
+}
+function applyLang() {
+  const q = (s) => document.querySelector(s);
+  document.documentElement.lang = lang;
+  $("lang").textContent = T("Magyar", "English");
+  $("names").placeholder = T(
+    "Guests, one name per line",
+    "Vendégek, soronként egy név",
+  );
+  $("pool").options[0].textContent = T("All leagues", "Minden liga");
+  [
+    [q("#setup h2"), "Who’s playing?", "Ki játszik?"],
+    [q(".modes label:first-child b"), "League", "Liga"],
+    [
+      q(".modes label:first-child span"),
+      "Everyone plays everyone",
+      "Mindenki játszik mindenkivel",
+    ],
+    [q(".modes label:last-child b"), "Knockout", "Kieséses"],
+    [
+      q(".modes label:last-child span"),
+      "Lose and you’re out",
+      "Aki veszít, kiesik",
+    ],
+    [$("duo").parentNode, " 2v2 with random partners", " 2v2 sorsolt párokkal"],
+    [
+      $("twice").parentNode,
+      " Play twice (knockout: two legs, one-match final)",
+      " Oda-vissza (kiesésesnél a döntő egy meccs)",
+    ],
+    [$("start"), "Start tournament", "Bajnokság indítása"],
+    [q("[data-tab=play]"), "Matches", "Meccsek"],
+    [q("[data-tab=table]"), "Table", "Tabella"],
+    [q("#play>h2"), "All matches", "Összes meccs"],
+    [$("more"), "Add another round", "Még egy kör"],
+    [$("reset"), "New tournament", "Új bajnokság"],
+    [q("#clubs summary"), "Clubs", "Klubok"],
+    [$("draw"), "Draw clubs", "Klubok sorsolása"],
+    [$("undo"), "Undo last result", "Utolsó eredmény visszavonása"],
+    [q("#mh summary"), "Match history", "Meccselőzmények"],
+    [q("[data-go=stats]"), "Stats", "Statisztikák"],
+    [q("[data-go=past]"), "Previous tournaments", "Korábbi bajnokságok"],
+    [q("#home h2"), "Backup", "Mentés"],
+    [$("back"), "← Home", "← Főmenü"],
+    [$("export"), "Save backup", "Biztonsági mentés"],
+    [$("import"), "Restore backup", "Mentés visszaállítása"],
+    [
+      $("bhint"),
+      "Restoring replaces what’s on this phone.",
+      "A visszaállítás felülírja a telefonon lévő adatokat.",
+    ],
+  ].forEach(([el, en, hu]) => (el.lastChild.textContent = T(en, hu)));
+  const heads = T(
+    "#|Name|Pl|W|D|L|GF|GA|GD|Pts",
+    "#|Játékos|M|Gy|D|V|LG|KG|GK|P",
+  ).split("|");
+  const tips = T(
+    "||Played|Won|Drawn|Lost|Goals for|Goals against|Goal difference|Points",
+    "||Meccsek|Győzelem|Döntetlen|Vereség|Lőtt gól|Kapott gól|Gólkülönbség|Pont",
+  ).split("|");
+  document.querySelectorAll("#league th").forEach((th, i) => {
+    th.textContent = heads[i];
+    th.title = tips[i];
+  });
+}
+$("lang").onclick = () => {
+  lang = T("hu", "en");
+  try {
+    localStorage.setItem("lang", lang);
+  } catch (e) {}
+  applyLang();
+  render();
+};
 applyLang();
-$('core').innerHTML=CORE.map(n=>`<label><input type="checkbox" value="${n}" checked><span>${n}</span></label>`).join('');
-$('stats').onchange=e=>{const k=e.target.dataset.h;if(!k)return;if(k==='a')h2a=e.target.value;else h2b=e.target.value;render()};
-$('clubs').onchange=e=>{if(e.target.id==='pool')return;S.clubs=S.teams.map((_,j)=>j==e.target.dataset.c?e.target.value:S.clubs?.[j]||'');render();save()};
-$('export').onclick=async()=>{
-  const name='couch-cup-backup-'+new Date().toISOString().slice(0,10)+'.txt';
-  const file=new File([JSON.stringify(S)],name,{type:'text/plain'});
-  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();
+$("core").innerHTML = CORE.map(
+  (n) =>
+    `<label><input type="checkbox" value="${n}" checked><span>${n}</span></label>`,
+).join("");
+$("stats").onchange = (e) => {
+  const k = e.target.dataset.h;
+  if (!k) return;
+  if (k === "a") h2a = e.target.value;
+  else h2b = e.target.value;
+  render();
 };
-$('import').onclick=()=>$('file').click();
-$('file').onchange=async e=>{
-  const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{
-    const d=JSON.parse(await f.text());
-    if(!Array.isArray(d.teams)||!Array.isArray(d.games))throw 0;
-    S=d;sel=draft=null;tab='play';render();save();
-    alert(T('Backup restored.','Mentés visszaállítva.'));
-  }catch(err){alert(T('That isn’t a Couch Cup backup.','Ez nem Couch Cup mentés.'))}
+$("clubs").onchange = (e) => {
+  if (e.target.id === "pool") return;
+  S.clubs = S.teams.map((_, j) =>
+    j == e.target.dataset.c ? e.target.value : S.clubs?.[j] || "",
+  );
+  render();
+  save();
 };
-$('home').onclick=e=>{const b=e.target.closest('button[data-go]');if(!b)return;view=b.dataset.go;render();scrollTo(0,0)};
-['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
-$('back').onclick=()=>{view='home';render();scrollTo(0,0)};
-$('history').onclick=e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.id==='wipe'){
-    if(b.dataset.sure){S.past=[];render();save();return}
-    b.dataset.sure=1;b.textContent=T('Tap again to erase all records','Koppints újra a törléshez');
-    setTimeout(()=>{delete b.dataset.sure;b.textContent=T('Erase all records','Minden korábbi eredmény törlése')},3000);return;
+$("export").onclick = async () => {
+  const name =
+    "couch-cup-backup-" + new Date().toISOString().slice(0, 10) + ".txt";
+  const file = new File([JSON.stringify(S)], name, { type: "text/plain" });
+  if (navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+    } catch (e) {}
+    return;
   }
-  const [c]=S.past.splice(Number(b.dataset.old),1);
-  S={...c,past:archive()};sel=draft=null;tab='table';view='play';render();save();scrollTo(0,0);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(file);
+  a.download = name;
+  a.click();
 };
-async function save(){
-  if(!ref){try{localStorage.setItem('cup',JSON.stringify(S))}catch(e){}return}
-  if(busy){dirty=true;return}
-  busy=true;
-  do{dirty=false;try{await ref.set(S);$('note').textContent=''}catch(e){$('note').textContent=T('That change didn’t save.','Nem sikerült menteni a módosítást.')}}while(dirty);
-  busy=false;
+$("import").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!Array.isArray(d.teams) || !Array.isArray(d.games)) throw 0;
+    S = d;
+    sel = draft = null;
+    tab = "play";
+    render();
+    save();
+    alert(T("Backup restored.", "Mentés visszaállítva."));
+  } catch (err) {
+    alert(T("That isn’t a Couch Cup backup.", "Ez nem Couch Cup mentés."));
+  }
+};
+$("home").onclick = (e) => {
+  const b = e.target.closest("button[data-go]");
+  if (!b) return;
+  view = b.dataset.go;
+  render();
+  scrollTo(0, 0);
+};
+["gesturestart", "gesturechange", "gestureend"].forEach((t) =>
+  document.addEventListener(t, (e) => e.preventDefault()),
+);
+$("back").onclick = () => {
+  view = "home";
+  render();
+  scrollTo(0, 0);
+};
+$("history").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.id === "wipe") {
+    if (b.dataset.sure) {
+      S.past = [];
+      render();
+      save();
+      return;
+    }
+    b.dataset.sure = 1;
+    b.textContent = T(
+      "Tap again to erase all records",
+      "Koppints újra a törléshez",
+    );
+    setTimeout(() => {
+      delete b.dataset.sure;
+      b.textContent = T("Erase all records", "Minden korábbi eredmény törlése");
+    }, 3000);
+    return;
+  }
+  const [c] = S.past.splice(Number(b.dataset.old), 1);
+  S = { ...c, past: archive() };
+  sel = draft = null;
+  tab = "table";
+  view = "play";
+  render();
+  save();
+  scrollTo(0, 0);
+};
+function save() {
+  try {
+    localStorage.setItem("cup", JSON.stringify(S));
+  } catch (e) {}
 }
-$('start').onclick=()=>{
-  let n=[...document.querySelectorAll('#core input:checked')].map(i=>i.value).concat($('names').value.split(/[\n,]+/).map(s=>s.trim().slice(0,20)).filter(Boolean));
-  const duo=$('duo').checked;
-  const bad=new Set(n).size<n.length?T('Give everyone a different name.','Mindenkinek más neve legyen.'):n.length>16?T('16 players at most.','Legfeljebb 16 játékos.'):duo&&(n.length<4||n.length%2)?T('2v2 needs 4, 6, 8… players.','A 2v2-höz 4, 6, 8… játékos kell.'):!duo&&n.length<2?T('Pick at least 2 players.','Válassz legalább 2 játékost.'):'';
-  $('err').textContent=bad;if(bad)return;
-  if(duo){
+$("start").onclick = () => {
+  let n = [...document.querySelectorAll("#core input:checked")]
+    .map((i) => i.value)
+    .concat(
+      $("names")
+        .value.split(/[\n,]+/)
+        .map((s) => s.trim().slice(0, 20))
+        .filter(Boolean),
+    );
+  const duo = $("duo").checked;
+  const bad =
+    new Set(n).size < n.length
+      ? T("Give everyone a different name.", "Mindenkinek más neve legyen.")
+      : n.length > 16
+        ? T("16 players at most.", "Legfeljebb 16 játékos.")
+        : duo && (n.length < 4 || n.length % 2)
+          ? T("2v2 needs 4, 6, 8… players.", "A 2v2-höz 4, 6, 8… játékos kell.")
+          : !duo && n.length < 2
+            ? T("Pick at least 2 players.", "Válassz legalább 2 játékost.")
+            : "";
+  $("err").textContent = bad;
+  if (bad) return;
+  if (duo) {
     shuffle(n);
-    n=Array.from({length:n.length/2},(_,i)=>n[2*i]+' & '+n[2*i+1]);
+    n = Array.from(
+      { length: n.length / 2 },
+      (_, i) => n[2 * i] + " & " + n[2 * i + 1],
+    );
   }
-  const ko=$('ko').checked,twice=$('twice').checked;
-  S={teams:n,games:[],date:today(),past:S.past||[]};
-  if(ko){Object.assign(S,{ko:true,legs:twice?2:1,draw:drawUp(n.length)});S.games=bracket(S)}
-  else S.games=fixtures(n.length,twice);
-  sel=draft=null;tab='play';$('clubs').open=true;render();save();
+  const ko = $("ko").checked,
+    twice = $("twice").checked;
+  S = { teams: n, games: [], date: Date.now(), past: S.past || [] };
+  if (ko) {
+    Object.assign(S, { ko: true, legs: twice ? 2 : 1, draw: drawUp(n.length) });
+    S.games = bracket(S);
+  } else S.games = fixtures(n.length, twice);
+  sel = draft = null;
+  tab = "play";
+  $("clubs").open = true;
+  render();
+  save();
 };
-$('cup').onclick=e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.tab)tab=b.dataset.tab;
-  else if(b.dataset.k)draft[b.dataset.k]=Math.max(0,draft[b.dataset.k]+Number(b.dataset.d));
-  else if(b.dataset.i){sel=Number(b.dataset.i);draft=null}
-  else if(b.dataset.p)draft.p=Number(b.dataset.p);
-  else if(b.id==='full'){
-    const g=S.games[draft.i],pens=level(g,draft);
-    if(pens&&draft.p==null)return;
-    const before=winners(S).length,fresh=open(g);
-    if(S.ko)tieOf(S,g).forEach(m=>m.p=null);
-    g.x=draft.x;g.y=draft.y;g.at=g.at||Date.now();g.p=pens?draft.p:null;
-    if(S.ko)S.games=bracket(S);
-    sel=draft=null;save();
-    if(fresh&&(g.x!==g.y||g.p!=null)||!before&&winners(S).length)confetti();
-    if(fresh)cheer();
-  }
-  else if(b.id==='undo'){
-    const last=chrono().filter(o=>o.c===S).pop();
-    if(last){const g=last.g;g.x=g.y=g.p=g.at=null;if(S.ko)S.games=bracket(S);sel=draft=null;save()}
-  }else if(b.id==='draw'){
-    const pool=shuffle(($('pool').value?CLUBS[$('pool').value]:Object.values(CLUBS).join(',')).split(','));
-    S.clubs=S.teams.map((_,j)=>pool[j]);save();
-  }else if(b.id==='more'){
-    const n=S.teams.length,flip=(S.games.length/(n*(n-1)/2))%2===1;
-    S.games=S.games.concat(fixtures(n,false).map(g=>flip?{...g,h:g.a,a:g.h}:g));save();
-  }else if(b.id==='reset'){
-    S={teams:[],games:[],past:archive()};sel=draft=null;$('names').value='';document.querySelectorAll('#core input').forEach(i=>i.checked=true);save();
+$("cup").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.tab) tab = b.dataset.tab;
+  else if (b.dataset.k)
+    draft[b.dataset.k] = Math.max(0, draft[b.dataset.k] + Number(b.dataset.d));
+  else if (b.dataset.i) {
+    sel = Number(b.dataset.i);
+    draft = null;
+  } else if (b.dataset.p) draft.p = Number(b.dataset.p);
+  else if (b.id === "full") {
+    const g = S.games[draft.i],
+      pens = level(g, draft);
+    if (pens && draft.p == null) return;
+    const before = winners(S).length,
+      fresh = open(g);
+    if (S.ko) tieOf(S, g).forEach((m) => (m.p = null));
+    g.x = draft.x;
+    g.y = draft.y;
+    g.at = g.at || Date.now();
+    g.p = pens ? draft.p : null;
+    if (S.ko) S.games = bracket(S);
+    sel = draft = null;
+    save();
+    if (
+      (fresh && (g.x !== g.y || g.p != null)) ||
+      (!before && winners(S).length)
+    )
+      confetti();
+    if (fresh) cheer();
+  } else if (b.id === "undo") {
+    const last = chrono()
+      .filter((o) => o.c === S)
+      .pop();
+    if (last) {
+      const g = last.g;
+      g.x = g.y = g.p = g.at = null;
+      if (S.ko) S.games = bracket(S);
+      sel = draft = null;
+      save();
+    }
+  } else if (b.id === "draw") {
+    const pool = shuffle(
+      ($("pool").value
+        ? CLUBS[$("pool").value]
+        : Object.values(CLUBS).join(",")
+      ).split(","),
+    );
+    S.clubs = S.teams.map((_, j) => pool[j]);
+    save();
+  } else if (b.id === "more") {
+    const n = S.teams.length,
+      flip = (S.games.length / ((n * (n - 1)) / 2)) % 2 === 1;
+    S.games = S.games.concat(
+      fixtures(n, false).map((g) => (flip ? { ...g, h: g.a, a: g.h } : g)),
+    );
+    save();
+  } else if (b.id === "reset") {
+    S = { teams: [], games: [], past: archive() };
+    sel = draft = null;
+    $("names").value = "";
+    document.querySelectorAll("#core input").forEach((i) => (i.checked = true));
+    save();
   }
   render();
-  if(b.dataset.i)$('board').scrollIntoView({block:'nearest'});
+  if (b.dataset.i) $("board").scrollIntoView({ block: "nearest" });
 };
-(async()=>{
-  const db=window.claude?.use?await claude.use('db'):null;
-  if(!db){
-    try{S=JSON.parse(localStorage.getItem('cup'))||S}catch(e){}
-    ready=true;$('note').textContent='';render();return;
-  }
-  ref=db.doc('cup/current');
-  const timer=setTimeout(()=>$('note').textContent=T('Can’t reach saved scores yet.','A mentett eredmények még nem érhetők el.'),10000);
-  ref.onSnapshot(s=>{
-    if(!s.exists&&s.metadata.fromCache)return;
-    clearTimeout(timer);$('note').textContent='';
-    if(!busy)S=s.exists?JSON.parse(JSON.stringify(s.data())):empty();
-    ready=true;render();
-  },()=>{clearTimeout(timer);$('note').textContent=T('Saved scores are unavailable. Reload to try again.','A mentett eredmények nem érhetők el. Töltsd újra az oldalt.')});
-})();
+try {
+  S = JSON.parse(localStorage.getItem("cup")) || S;
+} catch (e) {}
+render();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
-
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
