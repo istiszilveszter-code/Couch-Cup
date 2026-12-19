@@ -480,6 +480,36 @@ th:nth-child(2) {
 .card2 p {
   padding: 8px 0;
 }
+#league .hl-h td:nth-child(2) {
+  color: var(--cyan);
+  font-weight: 700;
+}
+#league .hl-a td:nth-child(2) {
+  color: var(--pink);
+  font-weight: 700;
+}
+#livescore {
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: 18px;
+}
+.c1 {
+  color: var(--cyan);
+}
+.c2 {
+  color: var(--pink);
+}
+.up,
+.down {
+  margin-left: 6px;
+  font-size: 12px;
+}
+.up {
+  color: #3ddc97;
+}
+.down {
+  color: #ff6b81;
+}
 .confetti {
   position: fixed;
   top: -20px;
@@ -534,6 +564,7 @@ th:nth-child(2) {
 <button class="wide" id="undo">Undo last result</button>
 </div>
 <div id="table">
+<div id="livescore" hidden></div>
 <table id="league"><thead><tr><th>#</th><th>Player</th><th title="Played">Pl</th><th title="Won">W</th><th title="Drawn">D</th><th title="Lost">L</th><th title="Goals for">GF</th><th title="Goals against">GA</th><th title="Goal difference">GD</th><th>Pts</th></tr></thead><tbody id="rows"></tbody></table>
 </div>
 <button class="wide" id="reset">New tournament</button>
@@ -575,7 +606,7 @@ function fixtures(n, twice) {
     ? out.concat(out.map((g) => ({ h: g.a, a: g.h, x: null, y: null })))
     : out;
 }
-function table(c = S) {
+function table(c = S, d = null) {
   const t = c.teams.map((n) => ({
     n,
     p: 0,
@@ -601,7 +632,15 @@ function table(c = S) {
       r.pts++;
     }
   };
-  [...c.games]
+  const games =
+    d && c.games[d.i] && (d.t || !open(c.games[d.i]))
+      ? c.games.map((g, i) =>
+          i === d.i
+            ? { ...g, x: d.x, y: d.y, at: g.at || Number.MAX_SAFE_INTEGER }
+            : g,
+        )
+      : c.games;
+  [...games]
     .sort((a, b) => (a.at || 0) - (b.at || 0))
     .forEach((g) => {
       if (!open(g)) {
@@ -815,10 +854,13 @@ function render() {
   document
     .querySelectorAll("[data-tab]")
     .forEach((b) => b.setAttribute("aria-pressed", b.dataset.tab === tab));
-  const t = table(),
-    played = t.some((r) => r.p),
-    i = current(),
+  const i = current(),
     g = S.games[i];
+  if (g && (!draft || draft.i !== i))
+    draft = { i, x: g.x ?? 0, y: g.y ?? 0, p: g.p ?? null };
+  const before = table(),
+    t = table(S, g ? draft : null),
+    played = t.some((r) => r.p);
   if (g) {
     if (!draft || draft.i !== i)
       draft = { i, x: g.x ?? 0, y: g.y ?? 0, p: g.p ?? null };
@@ -892,10 +934,40 @@ function render() {
           `<li><button data-i="${j}"><span>${nm(m, m.h)}</span><b>${open(m) ? "vs" : m.x + " : " + m.y}</b><span>${nm(m, m.a)}</span></button></li>`,
       )
       .join("");
+  const rank = new Map(before.map((r, j) => [r.n, j])),
+    cls = (r, j) =>
+      [
+        !played
+          ? ""
+          : j === 0
+            ? "first"
+            : j === t.length - 1 && j > 1
+              ? "last"
+              : "",
+        g && S.teams.indexOf(r.n) === g.h
+          ? "hl-h"
+          : g && S.teams.indexOf(r.n) === g.a
+            ? "hl-a"
+            : "",
+      ]
+        .filter(Boolean)
+        .join(" "),
+    arrow = (r, j) => {
+      const d = rank.get(r.n) - j;
+      return d > 0
+        ? `<span class="up">▲${d}</span>`
+        : d < 0
+          ? `<span class="down">▼${-d}</span>`
+          : "";
+    };
+  $("livescore").hidden = ko || !(g && draft && draft.t);
+  if (!$("livescore").hidden)
+    $("livescore").innerHTML =
+      `${T("Live", "Élő")} · <span class="c1">${esc(S.teams[g.h])}</span> <b>${draft.x} : ${draft.y}</b> <span class="c2">${esc(S.teams[g.a])}</span>`;
   $("rows").innerHTML = t
     .map(
       (r, j) =>
-        `<tr class="${!played ? "" : j === 0 ? "first" : j === t.length - 1 && j > 1 ? "last" : ""}"><td>${j + 1}</td><td><div class="who"><div>${esc(r.n)}${club(r.n)}<div class="form">${r.form
+        `<tr class="${cls(r, j)}"><td>${j + 1}</td><td><div class="who"><div>${esc(r.n)}${arrow(r, j)}${club(r.n)}<div class="form">${r.form
           .slice(-5)
           .map(
             (x) =>
@@ -1535,9 +1607,10 @@ $("cup").onclick = (e) => {
   const b = e.target.closest("button");
   if (!b) return;
   if (b.dataset.tab) tab = b.dataset.tab;
-  else if (b.dataset.k)
+  else if (b.dataset.k) {
     draft[b.dataset.k] = Math.max(0, draft[b.dataset.k] + Number(b.dataset.d));
-  else if (b.dataset.i) {
+    draft.t = true;
+  } else if (b.dataset.i) {
     sel = Number(b.dataset.i);
     draft = null;
   } else if (b.dataset.p) draft.p = Number(b.dataset.p);
