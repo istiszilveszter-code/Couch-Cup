@@ -489,15 +489,7 @@ th:nth-child(2) {
   font-weight: 700;
 }
 #livescore {
-  margin: 0 0 10px;
-  text-align: center;
-  font-size: 18px;
-}
-.c1 {
-  color: var(--cyan);
-}
-.c2 {
-  color: var(--pink);
+  margin: 0 0 12px;
 }
 .up,
 .down {
@@ -522,6 +514,228 @@ th:nth-child(2) {
 @keyframes fall {
   to {
     transform: translate(var(--drift), 110vh) rotate(720deg);
+  }
+}
+
+:root {
+  --press: 80ms;
+  --fast: 150ms;
+  --base: 200ms;
+  --route: 180ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+button,
+.modes span,
+.chips span {
+  transition: transform var(--press) var(--ease-out);
+}
+button:active {
+  transform: scale(0.97);
+  background-image: linear-gradient(
+    rgba(255, 255, 255, 0.16),
+    rgba(255, 255, 255, 0.16)
+  );
+}
+.ctl button:active {
+  transform: scale(0.92);
+}
+#lang:active,
+#back:active {
+  transform: skewX(-10deg) scale(0.95);
+}
+nav button:active {
+  transform: none;
+  background-image: none;
+  opacity: 0.7;
+}
+.modes label:active span,
+.chips label:active span {
+  transform: scale(0.97);
+}
+main.enter {
+  animation: enter var(--route) var(--ease-out);
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.pop {
+  animation: pop var(--base) var(--ease-out);
+}
+@keyframes pop {
+  from {
+    transform: scale(1.3);
+  }
+}
+.up,
+.down {
+  animation: fade var(--fast) var(--ease-out);
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  max-width: min(92vw, 420px);
+  padding: 12px 18px;
+  background: var(--card);
+  border-left: 4px solid var(--cyan);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  animation: toast var(--dur, 3s) var(--ease-out) forwards;
+}
+#toast.err {
+  border-left-color: var(--pink);
+}
+@keyframes toast {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+  6%,
+  92% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 0);
+  }
+}
+@keyframes toast-fade {
+  0% {
+    opacity: 0;
+  }
+  6%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .modes span,
+  .chips span {
+    transition: none;
+  }
+  button:active,
+  .ctl button:active,
+  .modes label:active span,
+  .chips label:active span {
+    transform: none;
+  }
+  #lang:active,
+  #back:active {
+    transform: skewX(-10deg);
+  }
+  main.enter,
+  .pop,
+  .up,
+  .down {
+    animation: none;
+  }
+  #toast {
+    animation-name: toast-fade;
+    transform: translateX(-50%);
+  }
+}
+
+.bug {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  background: linear-gradient(#1d2036, #12141f);
+  clip-path: polygon(2% 0, 100% 0, 98% 100%, 0 100%);
+}
+.bug .tag {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 5px 0;
+  background: var(--pink);
+  color: #14040b;
+  font: 700 11px Archivo;
+  letter-spacing: 3px;
+}
+.bug .tag i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #14040b;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+.bugside {
+  min-width: 0;
+  padding: 12px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.bugside b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font:
+    400 24px/1.15 Anton,
+    Impact,
+    sans-serif;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.bugside .club {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bugside.h {
+  text-align: right;
+  border-bottom: 3px solid var(--cyan);
+}
+.bugside.a {
+  text-align: left;
+  border-bottom: 3px solid var(--pink);
+}
+.bugscore {
+  display: flex;
+}
+.bugscore span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  background: #fff;
+  color: #0c0d12;
+  font:
+    400 42px/1 Anton,
+    Impact,
+    sans-serif;
+}
+.bugscore .by {
+  background: #e4e8f4;
+  border-left: 1px solid #b9bfd8;
+}
+.bugscore b {
+  display: inline-block;
+  font-weight: 400;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bug .tag i {
+    animation: none;
   }
 }
 </style>
@@ -573,6 +787,7 @@ th:nth-child(2) {
 <details id="mh" hidden><summary>Match history</summary><div id="mhlist"></div></details>
 <section id="history" hidden></section>
 </main>
+<div id="toast" role="status" aria-live="polite" hidden></div>
 <script>
 const $ = (id) => document.getElementById(id);
 let lang = (navigator.language || "").startsWith("hu") ? "hu" : "en";
@@ -589,6 +804,55 @@ let S = { teams: [], games: [], past: [] },
   sel = null,
   draft = null;
 
+function render() {
+  draw();
+  afterRender();
+}
+// Screen change: a short fade and rise (never on the first paint). Score digit: a small pop.
+let lastKey = null,
+  lastScore = null;
+function afterRender() {
+  const key =
+    view +
+    (view === "play"
+      ? S.teams.length
+        ? ":cup:" + (S.ko ? "play" : tab)
+        : ":setup"
+      : "");
+  if (lastKey !== null && key !== lastKey) {
+    const m = document.querySelector("main");
+    m.classList.remove("enter");
+    void m.offsetWidth;
+    m.classList.add("enter");
+  }
+  lastKey = key;
+  const sa = document.querySelector("#board .sa");
+  if (sa && draft) {
+    if (lastScore && lastScore.i === draft.i) {
+      if (lastScore.x !== draft.x) {
+        sa.classList.add("pop");
+        document.querySelector("#livescore .bx b")?.classList.add("pop");
+      }
+      if (lastScore.y !== draft.y) {
+        document.querySelector("#board .sb").classList.add("pop");
+        document.querySelector("#livescore .by b")?.classList.add("pop");
+      }
+    }
+    lastScore = { i: draft.i, x: draft.x, y: draft.y };
+  } else lastScore = null;
+}
+// Messages for outcomes the screen does not show itself.
+function toast(msg, kind) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.className = kind === "error" ? "err" : "";
+  el.style.setProperty("--dur", kind === "error" ? "6s" : "3s");
+  el.hidden = false;
+  el.style.animation = "none";
+  void el.offsetWidth;
+  el.style.animation = "";
+}
+$("toast").addEventListener("animationend", () => ($("toast").hidden = true));
 function fixtures(n, twice) {
   const a = [...Array(n).keys()];
   if (n % 2) a.push(-1);
@@ -759,7 +1023,7 @@ const level = (m, d) => {
 const steps = (k) =>
   `<button data-k="${k}" data-d="-1" aria-label="${T("Remove goal", "Gól levonása")}">−</button><button data-k="${k}" data-d="1" aria-label="${T("Add goal", "Gól hozzáadása")}">+</button>`;
 
-function render() {
+function draw() {
   const on = S.teams.length > 0,
     past = S.past || [];
   const inPlay = view === "play";
@@ -963,7 +1227,8 @@ function render() {
   $("livescore").hidden = ko || !(g && draft && draft.t);
   if (!$("livescore").hidden)
     $("livescore").innerHTML =
-      `${T("Live", "Élő")} · <span class="c1">${esc(S.teams[g.h])}</span> <b>${draft.x} : ${draft.y}</b> <span class="c2">${esc(S.teams[g.a])}</span>`;
+      `<div class="bug"><div class="tag"><i></i>${T("LIVE", "ÉLŐ")}</div><div class="bugside h"><b>${esc(S.teams[g.h])}</b>${club(S.teams[g.h])}</div><div class="bugscore"><span class="bx"><b>${draft.x}</b></span><span class="by"><b>${draft.y}</b></span></div><div class="bugside a"><b>${esc(S.teams[g.a])}</b>${club(S.teams[g.a])}</div></div>`;
+  else $("livescore").innerHTML = "";
   $("rows").innerHTML = t
     .map(
       (r, j) =>
@@ -1480,6 +1745,7 @@ $("export").onclick = async () => {
   if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file] });
+      toast(T("Backup saved", "Mentés kész"));
     } catch (e) {}
     return;
   }
@@ -1487,6 +1753,7 @@ $("export").onclick = async () => {
   a.href = URL.createObjectURL(file);
   a.download = name;
   a.click();
+  toast(T("Backup saved", "Mentés kész"));
 };
 $("import").onclick = () => $("file").click();
 $("file").onchange = async (e) => {
@@ -1501,9 +1768,15 @@ $("file").onchange = async (e) => {
     tab = "play";
     render();
     save();
-    alert(T("Backup restored.", "Mentés visszaállítva."));
+    toast(T("Backup restored", "Mentés visszaállítva"));
   } catch (err) {
-    alert(T("That isn’t a Couch Cup backup.", "Ez nem Couch Cup mentés."));
+    toast(
+      T(
+        "That isn’t a Couch Cup backup. Nothing was changed.",
+        "Ez nem Couch Cup mentés. Semmi sem változott.",
+      ),
+      "error",
+    );
   }
 };
 $("home").onclick = (e) => {
@@ -1551,10 +1824,22 @@ $("history").onclick = (e) => {
   save();
   scrollTo(0, 0);
 };
+let saveWarned = false;
 function save() {
   try {
     localStorage.setItem("cup", JSON.stringify(S));
-  } catch (e) {}
+  } catch (e) {
+    if (!saveWarned) {
+      saveWarned = true;
+      toast(
+        T(
+          "Could not save on this phone. Scores are kept only until you close the app.",
+          "Nem sikerült menteni a telefonra. Az eredmények csak a bezárásig maradnak meg.",
+        ),
+        "error",
+      );
+    }
+  }
 }
 $("start").onclick = () => {
   let n = [...document.querySelectorAll("#core input:checked")]
@@ -1664,11 +1949,19 @@ $("cup").onclick = (e) => {
     );
     save();
   } else if (b.id === "reset") {
+    const had = S.games.some((g) => !open(g));
     S = { teams: [], games: [], past: archive() };
     sel = draft = null;
     $("names").value = "";
     document.querySelectorAll("#core input").forEach((i) => (i.checked = true));
     save();
+    if (had)
+      toast(
+        T(
+          "Saved to Previous tournaments",
+          "Elmentve a korábbi bajnokságok közé",
+        ),
+      );
   }
   render();
   if (b.dataset.i) $("board").scrollIntoView({ block: "nearest" });
