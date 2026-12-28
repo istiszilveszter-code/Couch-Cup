@@ -738,6 +738,9 @@ main.enter {
     animation: none;
   }
 }
+#shuffle {
+  margin: 0 0 10px;
+}
 </style>
 <header>
 <button id="back" hidden>← Home</button><h1>Couch Cup</h1><button id="lang"></button></header>
@@ -764,6 +767,7 @@ main.enter {
 </div>
 <label><input type="checkbox" id="duo"> 2v2 with random partners</label>
 <label><input type="checkbox" id="twice"> Play twice (knockout: two legs, one-match final)</label>
+<label><input type="checkbox" id="mix"> Random match order</label>
 <p class="msg" id="err"></p>
 <button class="main wide" id="start">Start tournament</button>
 </section>
@@ -773,6 +777,7 @@ main.enter {
 <div id="play">
 <div id="board"></div>
 <h2>All matches</h2>
+<button class="wide" id="shuffle">Shuffle remaining matches</button>
 <ul id="games"></ul>
 <button class="main wide" id="more">Add another round</button>
 <button class="wide" id="undo">Undo last result</button>
@@ -853,6 +858,20 @@ function toast(msg, kind) {
   el.style.animation = "";
 }
 $("toast").addEventListener("animationend", () => ($("toast").hidden = true));
+function mixOpen(games, keep = -1) {
+  const idx = games
+    .map((_, i) => i)
+    .filter((i) => open(games[i]) && i !== keep);
+  if (idx.length < 2) return false;
+  const orig = idx.map((i) => games[i]);
+  let picked;
+  for (let tries = 0; tries < 30; tries++) {
+    picked = shuffle(orig.slice());
+    if (picked.some((g, k) => g !== orig[k])) break;
+  }
+  idx.forEach((i, k) => (games[i] = picked[k]));
+  return picked.some((g, k) => g !== orig[k]);
+}
 function fixtures(n, twice) {
   const a = [...Array(n).keys()];
   if (n % 2) a.push(-1);
@@ -1113,6 +1132,7 @@ function draw() {
   if (ko) tab = "play";
   document.querySelector("nav").hidden = ko;
   $("more").hidden = ko;
+  $("shuffle").hidden = ko || S.games.filter(open).length < 2;
   $("play").hidden = tab !== "play";
   $("table").hidden = tab !== "table";
   document
@@ -1675,11 +1695,13 @@ function applyLang() {
       " Play twice (knockout: two legs, one-match final)",
       " Oda-vissza (kiesésesnél a döntő egy meccs)",
     ],
+    [$("mix").parentNode, " Random match order", " Véletlen meccssorrend"],
     [$("start"), "Start tournament", "Bajnokság indítása"],
     [q("[data-tab=play]"), "Matches", "Meccsek"],
     [q("[data-tab=table]"), "Table", "Tabella"],
     [q("#play>h2"), "All matches", "Összes meccs"],
     [$("more"), "Add another round", "Még egy kör"],
+    [$("shuffle"), "Shuffle remaining matches", "Hátralévő meccsek keverése"],
     [$("reset"), "New tournament", "Új bajnokság"],
     [q("#clubs summary"), "Clubs", "Klubok"],
     [$("draw"), "Draw clubs", "Klubok sorsolása"],
@@ -1878,6 +1900,7 @@ $("start").onclick = () => {
     Object.assign(S, { ko: true, legs: twice ? 2 : 1, draw: drawUp(n.length) });
     S.games = bracket(S);
   } else S.games = fixtures(n.length, twice);
+  if (!ko && $("mix").checked) mixOpen(S.games);
   if (cl) {
     S.cl = true;
     S.clubs = shuffle([...CL_CLUBS]).slice(0, n.length);
@@ -1941,6 +1964,17 @@ $("cup").onclick = (e) => {
     );
     S.clubs = S.teams.map((_, j) => pool[j]);
     save();
+  } else if (b.id === "shuffle") {
+    // A match with goals already tapped in stays where it is, so its score is not lost.
+    const keep = draft && draft.t ? draft.i : -1;
+    const changed = mixOpen(S.games, keep);
+    if (keep < 0) sel = draft = null;
+    save();
+    toast(
+      changed
+        ? T("Remaining matches shuffled", "A hátralévő meccsek összekeverve")
+        : T("Nothing to shuffle", "Nincs mit összekeverni"),
+    );
   } else if (b.id === "more") {
     const n = S.teams.length,
       flip = (S.games.length / ((n * (n - 1)) / 2)) % 2 === 1;
