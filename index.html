@@ -832,6 +832,11 @@ main.enter {
   color: var(--pink);
   font-weight: 700;
 }
+#board25 .pts {
+  color: var(--mute);
+  font-weight: 400;
+  font-size: 12px;
+}
 </style>
 <header>
 <button id="back" hidden>← Home</button><h1>Couch Cup</h1><button id="lang"></button></header>
@@ -855,7 +860,7 @@ main.enter {
 <label><input type="radio" name="mode" checked><span><b>League</b>Everyone plays everyone</span></label>
 <label><input type="radio" name="mode" id="ko"><span><b>Knockout</b>Lose and you’re out</span></label>
 <label><input type="radio" name="mode" id="cl"><span><b>Champions League</b>Everyone gets a Champions League club</span></label>
-<label><input type="radio" name="mode" id="top"><span><b>Top 25 Draft</b>Take turns picking from the 25 best clubs</span></label>
+<label><input type="radio" name="mode" id="top"><span><b>Top 25 Draft</b>Take turns picking from UEFA’s top 25 clubs</span></label>
 </div>
 <label><input type="checkbox" id="duo"> 2v2 with random partners</label>
 <label><input type="checkbox" id="twice"> Play twice (knockout: two legs, one-match final)</label>
@@ -867,7 +872,7 @@ main.enter {
 <div id="clock"></div>
 <div id="order"></div>
 <button class="wide" id="lucky">Random pick</button>
-<h2>Top 25 clubs</h2>
+<h2>UEFA top 25</h2>
 <div id="board25"></div>
 <button class="wide" id="unpick">Undo pick</button>
 <button class="wide" id="nodraft">Cancel draft</button>
@@ -1157,9 +1162,9 @@ function drawDraft() {
         `<span class="${i < turn ? "done" : i === turn ? "now" : ""}">${i + 1}. ${esc(S.teams[t])}${S.clubs[t] ? " · " + esc(S.clubs[t]) : ""}</span>`,
     )
     .join("");
-  $("board25").innerHTML = TOP25.map(([n, ovr], i) => {
+  $("board25").innerHTML = TOP25.map(([n, pts], i) => {
     const by = S.clubs.indexOf(n);
-    return `<button data-pick="${i}"${by < 0 ? "" : " disabled"}><i>${ovr}</i><span>${n}${by < 0 ? "" : `<small>${esc(S.teams[by])}</small>`}</span></button>`;
+    return `<button data-pick="${i}"${by < 0 ? "" : " disabled"}><i>${i + 1}</i><span>${n}${by < 0 ? `<small class="pts">${T(pts + " pts", String(pts).replace(".", ",") + " pont")}</small>` : `<small>${esc(S.teams[by])}</small>`}</span></button>`;
   }).join("");
   $("unpick").hidden = turn === 0;
 }
@@ -1249,7 +1254,9 @@ function draw() {
   $("clublist")
     .querySelectorAll("select")
     .forEach((s, j) => {
-      s.value = S.clubs?.[j] || "";
+      const c = S.clubs?.[j] || "";
+      s.value = c;
+      if (s.value !== c) s.add(new Option(c, c, true, true));
       // After a draft, a club that somebody else owns cannot be chosen.
       if (S.top)
         [...s.options].forEach(
@@ -1663,34 +1670,34 @@ const CL_CLUBS = [
   "Viking",
 ];
 const clOptions = CL_CLUBS.map((n) => `<option>${n}</option>`).join("");
-// The 25 highest rated men's clubs in EA FC 27 (September 2026 ratings). Ties at 79 are
-// ordered by attack + midfield + defence, then attack. Inter is "Lombardia FC" in the game.
+// UEFA men's club coefficient ranking 2026/27 (five seasons), after the matches of 17 December 2026.
+// In rank order: club, points.
 const TOP25 = [
-  ["Barcelona", 86],
-  ["Bayern München", 86],
-  ["Paris Saint-Germain", 86],
-  ["Real Madrid", 86],
-  ["Liverpool", 85],
-  ["Manchester City", 85],
-  ["Arsenal", 84],
-  ["Inter", 83],
-  ["Borussia Dortmund", 82],
-  ["Manchester United", 82],
-  ["Atlético Madrid", 81],
-  ["Bayer Leverkusen", 81],
-  ["Chelsea", 81],
-  ["Galatasaray", 81],
-  ["Napoli", 81],
-  ["Newcastle United", 81],
-  ["Roma", 81],
-  ["Tottenham Hotspur", 81],
+  ["Bayern München", 133.5],
+  ["Arsenal", 133],
+  ["Real Madrid", 132.5],
+  ["Paris Saint-Germain", 129],
+  ["Inter", 121],
+  ["Barcelona", 114.25],
+  ["Manchester City", 111.5],
+  ["Liverpool", 111],
+  ["Borussia Dortmund", 105.75],
+  ["Bayer Leverkusen", 101],
+  ["Atlético Madrid", 97.75],
+  ["Aston Villa", 96],
+  ["Roma", 85.75],
+  ["Porto", 82.75],
+  ["Sporting CP", 82],
+  ["Atalanta", 81],
+  ["Club Brugge", 80.25],
   ["Benfica", 80],
-  ["Athletic Bilbao", 79],
-  ["Como", 79],
-  ["Deportivo La Coruña", 79],
-  ["Fenerbahçe", 79],
-  ["Real Betis", 79],
-  ["Villarreal", 79],
+  ["Real Betis", 78.5],
+  ["Tottenham Hotspur", 77],
+  ["Fiorentina", 76.25],
+  ["Chelsea", 74.25],
+  ["PSV Eindhoven", 71.25],
+  ["Freiburg", 70.75],
+  ["Manchester United", 70.5],
 ];
 const topOptions = TOP25.map(([n]) => `<option>${n}</option>`).join("");
 const clubOptions = Object.entries(CLUBS)
@@ -1856,11 +1863,11 @@ function applyLang() {
     [q(".modes label:nth-child(4) b"), "Top 25 Draft", "Top 25 draft"],
     [
       q(".modes label:nth-child(4) span"),
-      "Take turns picking from the 25 best clubs",
-      "Felváltva választotok a 25 legjobb klubból",
+      "Take turns picking from UEFA’s top 25 clubs",
+      "Felváltva választotok az UEFA top 25 klubjából",
     ],
     [$("lucky"), "Random pick", "Véletlen klub"],
-    [q("#draftroom h2"), "Top 25 clubs", "A 25 legjobb klub"],
+    [q("#draftroom h2"), "UEFA top 25", "UEFA top 25"],
     [$("unpick"), "Undo pick", "Választás visszavonása"],
     [$("nodraft"), "Cancel draft", "Draft megszakítása"],
     [$("duo").parentNode, " 2v2 with random partners", " 2v2 sorsolt párokkal"],
