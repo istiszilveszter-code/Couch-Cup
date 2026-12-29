@@ -211,7 +211,7 @@ button {
   padding: 14px 4px;
   color: var(--mute);
 }
-.modes label:nth-child(3) {
+.modes label:nth-child(n + 3) {
   grid-column: 1 / -1;
 }
 .modes b {
@@ -741,6 +741,97 @@ main.enter {
 #shuffle {
   margin: 0 0 10px;
 }
+
+#clock {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 5;
+  margin: 14px -14px 12px;
+  padding: 10px 14px;
+  text-align: center;
+  background: var(--cyan);
+  color: #06141a;
+}
+#clock small {
+  display: block;
+  font: 700 11px Archivo;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+#clock b {
+  display: block;
+  margin-top: 6px;
+  font:
+    400 32px/1.3 Anton,
+    Impact,
+    sans-serif;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+#order {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#order span {
+  padding: 6px 10px;
+  background: var(--card);
+  border-left: 3px solid var(--line);
+  font-size: 14px;
+  color: var(--mute);
+}
+#order .now {
+  border-left-color: var(--cyan);
+  color: var(--cyan);
+  font-weight: 700;
+}
+#order .done {
+  border-left-color: var(--pink);
+  color: var(--ink);
+}
+#board25 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#board25 button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 58px;
+  padding: 6px 14px 6px 12px;
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.2;
+}
+#board25 i {
+  flex: none;
+  width: 34px;
+  padding: 4px 0;
+  background: #fff;
+  color: #0c0d12;
+  text-align: center;
+  font:
+    400 20px/1.1 Anton,
+    Impact,
+    sans-serif;
+}
+#board25 button:disabled {
+  background: var(--card);
+  color: var(--mute);
+  cursor: default;
+  transform: none;
+}
+#board25 button:disabled i {
+  background: var(--line);
+  color: var(--mute);
+}
+#board25 small {
+  display: block;
+  color: var(--pink);
+  font-weight: 700;
+}
 </style>
 <header>
 <button id="back" hidden>← Home</button><h1>Couch Cup</h1><button id="lang"></button></header>
@@ -764,12 +855,22 @@ main.enter {
 <label><input type="radio" name="mode" checked><span><b>League</b>Everyone plays everyone</span></label>
 <label><input type="radio" name="mode" id="ko"><span><b>Knockout</b>Lose and you’re out</span></label>
 <label><input type="radio" name="mode" id="cl"><span><b>Champions League</b>Everyone gets a Champions League club</span></label>
+<label><input type="radio" name="mode" id="top"><span><b>Top 25 Draft</b>Take turns picking from the 25 best clubs</span></label>
 </div>
 <label><input type="checkbox" id="duo"> 2v2 with random partners</label>
 <label><input type="checkbox" id="twice"> Play twice (knockout: two legs, one-match final)</label>
 <label><input type="checkbox" id="mix"> Random match order</label>
 <p class="msg" id="err"></p>
 <button class="main wide" id="start">Start tournament</button>
+</section>
+<section id="draftroom" hidden>
+<div id="clock"></div>
+<div id="order"></div>
+<button class="wide" id="lucky">Random pick</button>
+<h2>Top 25 clubs</h2>
+<div id="board25"></div>
+<button class="wide" id="unpick">Undo pick</button>
+<button class="wide" id="nodraft">Cancel draft</button>
 </section>
 <section id="cup" hidden>
 <details id="clubs"><summary>Clubs</summary><div class="row" style="margin:8px 0"><select id="pool"></select><button id="draw">Draw clubs</button></div><div id="clublist"></div></details>
@@ -820,9 +921,11 @@ function afterRender() {
   const key =
     view +
     (view === "play"
-      ? S.teams.length
-        ? ":cup:" + (S.ko ? "play" : tab)
-        : ":setup"
+      ? S.order
+        ? ":draft"
+        : S.teams.length
+          ? ":cup:" + (S.ko ? "play" : tab)
+          : ":setup"
       : "");
   if (lastKey !== null && key !== lastKey) {
     const m = document.querySelector("main");
@@ -1042,6 +1145,24 @@ const level = (m, d) => {
 const steps = (k) =>
   `<button data-k="${k}" data-d="-1" aria-label="${T("Remove goal", "Gól levonása")}">−</button><button data-k="${k}" data-d="1" aria-label="${T("Add goal", "Gól hozzáadása")}">+</button>`;
 
+// Draft: S.order holds the teams in picking order and is removed after the last pick.
+const turnOf = () => S.order.findIndex((t) => !S.clubs[t]);
+function drawDraft() {
+  const turn = turnOf();
+  $("clock").innerHTML =
+    `<small>${T(`Pick ${turn + 1} of ${S.order.length} · Now picking`, `${turn + 1}. választás / ${S.order.length} · Most választ`)}</small><b class="pop">${esc(S.teams[S.order[turn]])}</b>`;
+  $("order").innerHTML = S.order
+    .map(
+      (t, i) =>
+        `<span class="${i < turn ? "done" : i === turn ? "now" : ""}">${i + 1}. ${esc(S.teams[t])}${S.clubs[t] ? " · " + esc(S.clubs[t]) : ""}</span>`,
+    )
+    .join("");
+  $("board25").innerHTML = TOP25.map(([n, ovr], i) => {
+    const by = S.clubs.indexOf(n);
+    return `<button data-pick="${i}"${by < 0 ? "" : " disabled"}><i>${ovr}</i><span>${n}${by < 0 ? "" : `<small>${esc(S.teams[by])}</small>`}</span></button>`;
+  }).join("");
+  $("unpick").hidden = turn === 0;
+}
 function draw() {
   const on = S.teams.length > 0,
     past = S.past || [];
@@ -1052,7 +1173,8 @@ function draw() {
     ? T("Continue tournament", "Bajnokság folytatása")
     : T("Play", "Játék");
   $("setup").hidden = !inPlay || on;
-  $("cup").hidden = !inPlay || !on;
+  $("cup").hidden = !inPlay || !on || !!S.order;
+  $("draftroom").hidden = !inPlay || !S.order;
   $("history").hidden = view !== "past";
   const wins = new Map();
   past.forEach((c) =>
@@ -1117,16 +1239,27 @@ function draw() {
     `<p class="msg">${T("No matches yet.", "Még nincs meccs.")}</p>`;
   $("undo").hidden = !S.games.some((g) => !open(g));
   if (!on) return;
+  if (S.order) return drawDraft();
   $("clublist").innerHTML = S.teams
     .map(
       (n, j) =>
-        `<label><b>${esc(n)}</b><select data-c="${j}"><option value="">${T("Pick a club", "Válassz klubot")}</option>${S.cl ? clOptions : clubOptions}</select></label>`,
+        `<label><b>${esc(n)}</b><select data-c="${j}"><option value="">${T("Pick a club", "Válassz klubot")}</option>${S.cl ? clOptions : S.top ? topOptions : clubOptions}</select></label>`,
     )
     .join("");
   $("clublist")
     .querySelectorAll("select")
-    .forEach((s, j) => (s.value = S.clubs?.[j] || ""));
-  $("pool").hidden = !!S.cl;
+    .forEach((s, j) => {
+      s.value = S.clubs?.[j] || "";
+      // After a draft, a club that somebody else owns cannot be chosen.
+      if (S.top)
+        [...s.options].forEach(
+          (o) =>
+            (o.disabled =
+              !!o.value && o.value !== s.value && S.clubs.includes(o.value)),
+        );
+    });
+  $("pool").hidden = !!(S.cl || S.top);
+  $("draw").hidden = !!S.top;
   $("draw").style.gridColumn = S.cl ? "1 / -1" : "";
   const ko = !!S.ko;
   if (ko) tab = "play";
@@ -1192,7 +1325,7 @@ function draw() {
           "</div>";
     }
     $("board").innerHTML =
-      `<div>${S.cl ? "Champions League · " : ""}${title}</div><div class="bar"><div class="t1">${esc(S.teams[g.h])}${club(S.teams[g.h])}</div><div class="sa">${draft.x}</div><div class="sb">${draft.y}</div><div class="t2">${esc(S.teams[g.a])}${club(S.teams[g.a])}</div></div><div class="ctl">${steps("x")}${steps("y")}</div>${extra}<button id="full">${open(g) ? T("Full time", "Lefújás") : T("Save new score", "Eredmény mentése")}</button>`;
+      `<div>${S.cl ? "Champions League · " : S.top ? "Top 25 Draft · " : ""}${title}</div><div class="bar"><div class="t1">${esc(S.teams[g.h])}${club(S.teams[g.h])}</div><div class="sa">${draft.x}</div><div class="sb">${draft.y}</div><div class="t2">${esc(S.teams[g.a])}${club(S.teams[g.a])}</div></div><div class="ctl">${steps("x")}${steps("y")}</div>${extra}<button id="full">${open(g) ? T("Full time", "Lefújás") : T("Save new score", "Eredmény mentése")}</button>`;
   } else {
     const w = winners(S);
     $("board").innerHTML =
@@ -1293,6 +1426,7 @@ function archive() {
       clubs: S.clubs || [],
       ...(S.ko && { ko: true, draw: S.draw, legs: S.legs }),
       ...(S.cl && { cl: true }),
+      ...(S.top && { top: true }),
     });
   return list.slice(0, 50);
 }
@@ -1529,6 +1663,36 @@ const CL_CLUBS = [
   "Viking",
 ];
 const clOptions = CL_CLUBS.map((n) => `<option>${n}</option>`).join("");
+// The 25 highest rated men's clubs in EA FC 27 (September 2026 ratings). Ties at 79 are
+// ordered by attack + midfield + defence, then attack. Inter is "Lombardia FC" in the game.
+const TOP25 = [
+  ["Barcelona", 86],
+  ["Bayern München", 86],
+  ["Paris Saint-Germain", 86],
+  ["Real Madrid", 86],
+  ["Liverpool", 85],
+  ["Manchester City", 85],
+  ["Arsenal", 84],
+  ["Inter", 83],
+  ["Borussia Dortmund", 82],
+  ["Manchester United", 82],
+  ["Atlético Madrid", 81],
+  ["Bayer Leverkusen", 81],
+  ["Chelsea", 81],
+  ["Galatasaray", 81],
+  ["Napoli", 81],
+  ["Newcastle United", 81],
+  ["Roma", 81],
+  ["Tottenham Hotspur", 81],
+  ["Benfica", 80],
+  ["Athletic Bilbao", 79],
+  ["Como", 79],
+  ["Deportivo La Coruña", 79],
+  ["Fenerbahçe", 79],
+  ["Real Betis", 79],
+  ["Villarreal", 79],
+];
+const topOptions = TOP25.map(([n]) => `<option>${n}</option>`).join("");
 const clubOptions = Object.entries(CLUBS)
   .map(
     ([l, c]) =>
@@ -1689,6 +1853,16 @@ function applyLang() {
       "Lose and you’re out",
       "Aki veszít, kiesik",
     ],
+    [q(".modes label:nth-child(4) b"), "Top 25 Draft", "Top 25 draft"],
+    [
+      q(".modes label:nth-child(4) span"),
+      "Take turns picking from the 25 best clubs",
+      "Felváltva választotok a 25 legjobb klubból",
+    ],
+    [$("lucky"), "Random pick", "Véletlen klub"],
+    [q("#draftroom h2"), "Top 25 clubs", "A 25 legjobb klub"],
+    [$("unpick"), "Undo pick", "Választás visszavonása"],
+    [$("nodraft"), "Cancel draft", "Draft megszakítása"],
     [$("duo").parentNode, " 2v2 with random partners", " 2v2 sorsolt párokkal"],
     [
       $("twice").parentNode,
@@ -1894,6 +2068,7 @@ $("start").onclick = () => {
   }
   const ko = $("ko").checked,
     cl = $("cl").checked,
+    top = $("top").checked,
     twice = $("twice").checked;
   S = { teams: n, games: [], date: Date.now(), past: S.past || [] };
   if (ko) {
@@ -1905,9 +2080,49 @@ $("start").onclick = () => {
     S.cl = true;
     S.clubs = shuffle([...CL_CLUBS]).slice(0, n.length);
   }
+  if (top) {
+    S.top = true;
+    S.clubs = n.map(() => "");
+    S.order = shuffle([...n.keys()]);
+    scrollTo(0, 0);
+  }
   sel = draft = null;
   tab = "play";
-  $("clubs").open = true;
+  $("clubs").open = !top;
+  render();
+  save();
+};
+$("draftroom").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b || b.disabled) return;
+  const turn = turnOf();
+  if (b.dataset.pick || b.id === "lucky") {
+    const free = TOP25.map((c) => c[0]).filter((n) => !S.clubs.includes(n));
+    const name = b.dataset.pick ? TOP25[b.dataset.pick][0] : shuffle(free)[0];
+    const team = S.order[turn];
+    S.clubs[team] = name;
+    if (turn === S.order.length - 1) {
+      delete S.order;
+      toast(T("Draft complete. Game on!", "Kész a draft. Kezdődhet a játék!"));
+      scrollTo(0, 0);
+    } else if (b.id === "lucky") toast(`${S.teams[team]}: ${name}`);
+  } else if (b.id === "unpick") {
+    if (turn > 0) S.clubs[S.order[turn - 1]] = "";
+  } else if (b.id === "nodraft") {
+    if (turn > 0 && !b.dataset.sure) {
+      b.dataset.sure = 1;
+      b.textContent = T(
+        "Tap again to cancel",
+        "Koppints újra a megszakításhoz",
+      );
+      setTimeout(() => {
+        delete b.dataset.sure;
+        b.textContent = T("Cancel draft", "Draft megszakítása");
+      }, 3000);
+      return;
+    }
+    S = { teams: [], games: [], past: S.past || [] };
+  }
   render();
   save();
 };
